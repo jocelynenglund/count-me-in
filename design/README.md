@@ -1,4 +1,8 @@
-# Design: B · Poster
+# Design
+
+**Calm** is the default look, and always the look of the start page and the dashboard (`src/web/lib/calm.css`): pale mist, one pine green, IBM Plex Sans in sentence case, and a meter of round heads. A pitch can wear a louder look instead: **Poster** (below, stored as `classic`) or **Christmas**.
+
+## Poster
 
 Picked from three Claude Design directions (Noticeboard, Poster, Quiet) because it looks the most different from everything else.
 

@@ -1,0 +1,65 @@
+/* Calm: the default look, and always the look of the start page and the dashboard.
+   body[data-theme="calm"] on top of poster.css (which stays the Poster and Christmas looks).
+   Pale mist, one pine green, sentence case, and a meter of round heads. */
+body[data-theme="calm"] {
+  --bg: #f1f5f5; --fg: #1d2b31; --ink: #1d2b31; --cream: #fff; --acid: #17695c; --cobalt: #17695c;
+  --mark: #17695c; --logo-cut: #f1f5f5; --red: #a8362a;
+  --quiet: #51646b; --edge: #c5d1d3; --field-edge: #758a91;
+  background: var(--bg); font-weight: 400;
+}
+body[data-theme="calm"][data-screen="reached"] { --bg: #dff0e6; --logo-cut: #dff0e6; }
+body[data-theme="calm"][data-screen="closed"] { --bg: #e8ebec; --logo-cut: #e8ebec; --mark: #61747b; }
+
+[data-theme="calm"] .top { font-weight: 600; font-size: 14px; letter-spacing: 0; text-transform: none; }
+[data-theme="calm"] .top > span, [data-theme="calm"] .top .acid { color: var(--quiet); font-weight: 500; }
+[data-theme="calm"] .body { gap: 20px; padding-top: 28px; }
+[data-theme="calm"] .stack { gap: 18px; }
+[data-theme="calm"] .big, [data-theme="calm"] .mid { font-family: inherit; font-weight: 600; text-transform: none; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
+[data-theme="calm"] .big { font-size: 32px; }
+[data-theme="calm"] .mid { font-size: 26px; }
+[data-theme="calm"] .pitch { white-space: pre-line; }
+
+[data-theme="calm"] .num, [data-theme="calm"] .split .num { font: 600 56px/1 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: -.03em; align-items: baseline; font-variant-numeric: tabular-nums; color: var(--mark); }
+[data-theme="calm"] .num small, [data-theme="calm"] .split .num small { font: 400 20px/1 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: 0; padding: 0; color: var(--quiet); }
+[data-theme="calm"] .split { align-items: baseline; }
+[data-theme="calm"] .aside { font-weight: 400; font-size: 15px; padding: 0; color: var(--quiet); }
+[data-theme="calm"] .meter { gap: 6px; }
+[data-theme="calm"] .meter b { height: auto; aspect-ratio: 1; border-radius: 50%; border-width: 2px; }
+[data-theme="calm"] .meter b:not(.on) { border-color: #a5b8bb; }
+
+[data-theme="calm"] .field > span { font-weight: 600; font-size: 15px; letter-spacing: 0; text-transform: none; }
+[data-theme="calm"] .field small { font-weight: 400; color: var(--quiet); }
+[data-theme="calm"] .in { border: 1px solid var(--field-edge); border-radius: 8px; box-shadow: none; font-weight: 400; }
+[data-theme="calm"] .in::placeholder { color: #66797f; }
+[data-theme="calm"] :is(.in, .btn, .ghost, .look, .link, .minerow):focus-visible { outline: 3px solid #17695c66; outline-offset: 2px; border-color: var(--mark); }
+[data-theme="calm"] .btn { height: 52px; border-radius: 8px; background: #17695c; color: #fff; font: 600 17px 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: 0; text-transform: none; box-shadow: none; }
+[data-theme="calm"] .btn:hover { background: #115447; }
+[data-theme="calm"] .btn:active { transform: none; background: #0d443a; }
+[data-theme="calm"] .ghost { height: 48px; border: 1px solid var(--field-edge); border-radius: 8px; font-weight: 600; font-size: 15px; letter-spacing: 0; text-transform: none; }
+[data-theme="calm"] .ghost.danger { color: var(--red); }
+[data-theme="calm"] .link { font-weight: 500; font-size: 15px; text-align: left; }
+[data-theme="calm"] .err { border-radius: 8px; padding: 10px 14px; background: #fbe6e2; color: #842519; font-weight: 500; }
+
+[data-theme="calm"] .you { background: none; padding: 0; }
+[data-theme="calm"] .banner { margin: 0; background: none; color: #17695c; font: 600 20px 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: 0; text-transform: none; padding: 0; }
+[data-theme="calm"] .banner span { animation: none; padding: 0; width: 5.2ch; overflow: hidden; }
+[data-theme="calm"] .stripes { display: none; }
+[data-theme="calm"] .tag { background: #d3dadc; color: var(--ink); border-radius: 6px; font-weight: 600; font-size: 14px; letter-spacing: 0; text-transform: none; }
+
+[data-theme="calm"] .chart { height: 96px; }
+[data-theme="calm"] .chart b { border-radius: 4px 4px 0 0; }
+[data-theme="calm"] .chart span { font: 500 15px 'IBM Plex Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+[data-theme="calm"] .days { margin-top: -12px; }
+[data-theme="calm"] .days span { font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--quiet); }
+[data-theme="calm"] .ppl { gap: 0 20px; }
+[data-theme="calm"] .ppl div { border: 0; border-bottom: 1px solid var(--edge); padding: 9px 0; font-weight: 400; font-size: 16px; }
+[data-theme="calm"] .ppl small { font-size: 14px; opacity: 1; color: var(--quiet); }
+[data-theme="calm"] .share { border-radius: 8px; border: 1px solid var(--edge); padding: 12px 14px; font-weight: 400; font-size: 15px; }
+[data-theme="calm"] .share .link { flex: none; }
+[data-theme="calm"] .note { background: #dff0e6; border-radius: 8px; padding: 14px; font-size: 15px; }
+[data-theme="calm"] .look { border: 1px solid var(--field-edge); border-radius: 8px; font-weight: 500; font-size: 15px; letter-spacing: 0; text-transform: none; }
+[data-theme="calm"] .look[aria-pressed="true"] { background: #17695c; border-color: #17695c; color: #fff; }
+[data-theme="calm"] .minerow { border: 1px solid var(--edge); border-radius: 8px; background: #fff; padding: 12px 14px; }
+[data-theme="calm"] .minerow:hover { border-color: var(--field-edge); }
+[data-theme="calm"] .minerow b { font: 500 16px/1.3 'IBM Plex Sans', system-ui, sans-serif; text-transform: none; }
+[data-theme="calm"] .minerow span { font-weight: 400; font-size: 15px; color: var(--quiet); }

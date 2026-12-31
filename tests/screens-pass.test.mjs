@@ -90,7 +90,7 @@ globalThis.fetch = async (url, { method = "GET" } = {}) => {
 // Each screen module names itself: export const screen = "<Name>".
 const modules = Object.fromEntries(await Promise.all(["start", "pitch", "owner"].map(async (k) => [k, await import(join(web, `screens/${k}.screen.js`))])));
 const SCREENS = Object.fromEntries(Object.entries(modules).map(([k, m]) => [k, m.screen]));
-const looks = (pressed) => ({ choices: [{ theme: "classic", label: "Classic", picked: pressed === "classic" }, { theme: "christmas", label: "Christmas", picked: pressed === "christmas" }] });
+const looks = (pressed) => ({ choices: [{ theme: "calm", label: "Calm", picked: pressed === "calm" }, { theme: "classic", label: "Poster", picked: pressed === "classic" }, { theme: "christmas", label: "Christmas", picked: pressed === "christmas" }] });
 const card = (over) => ({ title: "Board-game club", pitch: "Saturdays at the library", status: "open", closedByDate: false, ...over });
 const count = (over) => ({ count: 3, goal: 10, open: true, meterBoxes: 10, meterOn: 3, ...over });
 const progress = (over) => ({ title: "Board-game club", count: 3, goal: 10, toGo: 7, status: "open", meterBoxes: 10, meterOn: 3, ...over });
@@ -99,11 +99,11 @@ const pitchViews = (card$, place, over = {}) => ({ "pitch-card": card$, "pitch-c
 const ownerViews = (over = {}) => ({
   "owner-progress": progress(), "signups-per-day": { days }, "whos-in": { people: [{ name: "Ann", leftEmail: true }, { name: "Bo", leftEmail: false }] },
   "reachable-people": { people: [{ name: "Ann", email: "ann@example.com" }] }, "closing-date": { closesOn: "2026-11-12", canChange: true, earliest: "2026-11-09" },
-  "close-state": { status: "open" }, "look-choices": looks("classic"), "pitch-look": { theme: "christmas" }, ...over,
+  "close-state": { status: "open" }, "look-choices": looks("calm"), ...over,
 });
 const STATES = [
-  { screen: "start", name: "no checks yet", views: { "start-form": { earliestClosingDate: "2026-11-09", defaultGoal: 10 }, "look-choices": looks("classic") } },
-  { screen: "start", name: "some checks", owner: "K1", views: { "start-form": { earliestClosingDate: "2026-11-09", defaultGoal: 10 }, "look-choices": looks("classic"),
+  { screen: "start", name: "no checks yet", views: { "start-form": { earliestClosingDate: "2026-11-09", defaultGoal: 10 }, "look-choices": looks("calm") } },
+  { screen: "start", name: "some checks", owner: "K1", views: { "start-form": { earliestClosingDate: "2026-11-09", defaultGoal: 10 }, "look-choices": looks("calm"),
       "my-interest-checks": { checks: [{ checkId: "a1", title: "Board games", count: 3, goal: 10, open: true }] } } },
   { screen: "pitch", name: "open, can join", views: pitchViews(card({ closesOn: "2026-11-12" }), { status: "can-join" }) },
   { screen: "pitch", name: "open, in", views: pitchViews(card({}), { status: "in", name: "Ann" }) },

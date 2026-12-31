@@ -16,11 +16,11 @@ test("StartForm takes its date limit and default goal from the view", () => {
   assert.match(html, /name="closesOn" type="date" min="2026-12-01"/);
 });
 
-const looks = { choices: [{ theme: "classic", label: "Classic", picked: true }, { theme: "christmas", label: "Christmas", picked: false }] };
-thenComponent("StartLookPicker", "look-choices", looks, StartLookPicker, "The look Classic Christmas", "classic picked");
+const looks = { choices: [{ theme: "calm", label: "Calm", picked: true }, { theme: "classic", label: "Poster", picked: false }, { theme: "christmas", label: "Christmas", picked: false }] };
+thenComponent("StartLookPicker", "look-choices", looks, StartLookPicker, "The look Calm Poster Christmas", "calm picked");
 test("StartLookPicker presses the picked look only", () => {
-  const html = StartLookPicker({ choices: [{ theme: "classic", label: "Classic", picked: false }, { theme: "christmas", label: "Christmas", picked: true }] });
-  assert.match(html, /data-theme="classic" aria-pressed="false"/);
+  const html = StartLookPicker({ choices: [{ theme: "calm", label: "Calm", picked: false }, { theme: "classic", label: "Poster", picked: false }, { theme: "christmas", label: "Christmas", picked: true }] });
+  assert.match(html, /data-theme="calm" aria-pressed="false"/);
   assert.match(html, /data-theme="christmas" aria-pressed="true"/);
 });
 
