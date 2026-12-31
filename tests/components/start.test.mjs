@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { thenComponent } from "./harness.mjs";
 import { StartForm, StartLookPicker } from "../../src/web/slices/start-interest-check.slice.js";
 import { MyChecksList } from "../../src/web/slices/my-interest-checks.slice.js";
-import { Missing, TopBar } from "../../src/web/screens/page.chrome.js";
+import { Missing, TopBar, Tabs } from "../../src/web/screens/page.chrome.js";
 
 const form = { earliestClosingDate: "2026-11-09", defaultGoal: 10 };
 thenComponent("StartForm", "start-form", form, (v) => StartForm(v, { looks: "", mine: "" }),
@@ -40,3 +40,8 @@ test("Missing says Nothing here on a 404 and Can't reach it otherwise", () => {
   assert.match(Missing(new Error("down")), /Can't reach it/);
 });
 test("TopBar is marked", () => assert.match(TopBar("Count me in"), /data-component="TopBar"/));
+test("Tabs shows the first part and names each one", () => {
+  const html = Tabs([{ id: "a", name: "Share", part: "[a]" }, { id: "b", name: "People", part: "[b]" }]);
+  assert.match(html, /id="tab-a" checked><label for="tab-a">Share<\/label><div class="pane">\[a\]/);
+  assert.match(html, /id="tab-b"><label for="tab-b">People/);
+});

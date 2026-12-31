@@ -164,3 +164,14 @@ a.link { display: inline-block; }
 .page .count { display: grid; gap: 12px; }
 .page .count > span { font-size: 20px; }
 .page .count > span b { font-size: 36px; }
+
+/* The owner page: numbers on top, then one part at a time. (The card has its own copy in embed.css.) */
+.page .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 4px; position: relative; margin-top: 8px; }
+.page .tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+.page .tabs > label { grid-row: 1; padding: 11px 4px; text-align: center; font-size: 15px; font-weight: 600; opacity: .7; border-bottom: 2px solid #8fa0a166; cursor: pointer; }
+.page .tabs > input:checked + label { opacity: 1; color: var(--mark); border-color: var(--mark); }
+.page .tabs > input:focus-visible + label { outline: 3px solid var(--mark); outline-offset: -3px; border-radius: 6px; }
+.page .tabs > .pane { grid-column: 1 / -1; grid-row: 2; display: none; padding-top: 20px; }
+.page .tabs > input:checked + label + .pane { display: grid; gap: 20px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.page .tabs .ppl { grid-template-columns: minmax(0, 1fr); }
+.page .tabs .ppl small { white-space: nowrap; margin-left: 12px; }

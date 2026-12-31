@@ -16,3 +16,7 @@ export function Missing(err) {
       <a class="ghost" href="./">Start your own</a>
     </main></div>`;
 }
+
+/** Parts of a page, one at a time: [{ id, name, part }], the first one shown. Radio buttons, so it needs no script; a redraw stays on the same tab. */
+export const Tabs = (tabs) => `<div class="tabs" data-component="Tabs">${tabs.map((t, i) =>
+  `<input type="radio" name="tab" id="tab-${t.id}"${i ? "" : " checked"}><label for="tab-${t.id}">${t.name}</label><div class="pane">${t.part}</div>`).join("\n")}</div>`;

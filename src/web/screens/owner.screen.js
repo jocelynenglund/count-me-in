@@ -14,17 +14,18 @@ import { LookPicker, wire as wireChooseTheme } from "../slices/choose-theme.slic
 import { read as readShareLinks, ShareBox } from "../slices/share-links.slice.js";
 import { read as readWhoHasCommitted, WhoHasCommitted } from "../slices/who-has-committed.slice.js";
 import { TurnIntoCommitmentButton, wire as wireTurn } from "../slices/turn-into-a-commitment.slice.js";
+import { read as readCommitmentMeter, CommitmentMeter } from "../slices/commitment-meter.slice.js";
 import { ownerKeyFor } from "../lib/device.js";
-import { TopBar } from "./page.chrome.js";
+import { TopBar, Tabs } from "./page.chrome.js";
 import { show, showMissing, showError, wireCopyButtons, root } from "./page.screen.js";
 import { showPitch } from "./pitch.screen.js";
 
 export async function showOwner(checkId) {
   const ownerKey = ownerKeyFor(checkId);
-  let progress, chart, people, committed, reachable, closing, closed, looks;
+  let progress, meter, chart, people, committed, reachable, closing, closed, looks;
   try {
-    [progress, chart, people, committed, reachable, closing, closed, looks] = await Promise.all([
-      readOwnerProgress(checkId, ownerKey), readSignupsPerDay(checkId, ownerKey), readWhosIn(checkId, ownerKey), readWhoHasCommitted(checkId, ownerKey), readReachablePeople(checkId, ownerKey),
+    [progress, meter, chart, people, committed, reachable, closing, closed, looks] = await Promise.all([
+      readOwnerProgress(checkId, ownerKey), readCommitmentMeter(checkId), readSignupsPerDay(checkId, ownerKey), readWhosIn(checkId, ownerKey), readWhoHasCommitted(checkId, ownerKey), readReachablePeople(checkId, ownerKey),
       readClosingDate(checkId, ownerKey), readCloseState(checkId, ownerKey), readCheckLookChoices(checkId),
     ]);
   } catch (err) { return err.status === 403 ? showPitch(checkId) : showMissing(err); }
@@ -32,17 +33,14 @@ export async function showOwner(checkId) {
 
   show("owner", `${TopBar("How it's going", `<span class="acid">Private</span>`)}
     <main class="body">
-      ${OwnerProgress(progress)}
+      ${OwnerProgress(progress, { meter: committed.commitment ? CommitmentMeter(meter) : "" })}
       ${SignupsChart(chart)}
-      ${CopyEmailsButton(reachable)}
-      ${WhosInList(people)}
-      ${WhoHasCommitted(committed, { turn: TurnIntoCommitmentButton() })}
-      <div class="grow"></div>
-      ${ShareBox(links)}
-      ${ClosingDateField(closing)}
-      ${LookPicker(looks)}
       <p class="err" hidden></p>
-      ${CloseState(closed, { close: CloseButton() })}
+      ${Tabs([
+        { id: "share", name: "Share", part: ShareBox(links) },
+        { id: "people", name: "People", part: WhoHasCommitted(committed) + WhosInList(people) + CopyEmailsButton(reachable) },
+        { id: "settings", name: "Settings", part: ClosingDateField(closing) + LookPicker(looks) + (committed.commitment ? "" : TurnIntoCommitmentButton()) + CloseState(closed, { close: CloseButton() }) },
+      ])}
     </main>`);
 
   const again = { checkId, ownerKey, onDone: () => showOwner(checkId), onError: showError };
