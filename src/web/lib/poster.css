@@ -69,6 +69,7 @@ body {
 .row { display: flex; gap: 12px; }
 
 .btn { height: 64px; border: 0; background: var(--ink); color: var(--acid); font: 400 28px Anton, sans-serif; text-transform: uppercase; letter-spacing: .02em; box-shadow: 5px 5px 0 var(--cobalt); cursor: pointer; }
+.btn:disabled { opacity: .6; cursor: progress; }
 .btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--cobalt); }
 .ghost { height: 52px; border: 2.5px solid currentColor; background: none; color: inherit; font: 700 14px 'IBM Plex Sans'; letter-spacing: .1em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
 .ghost.danger { color: var(--red); }
