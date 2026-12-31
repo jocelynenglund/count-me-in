@@ -17,7 +17,7 @@ test("one square per person, more than the goal too; a big goal keeps ten boxes"
 const card = (open) => (v) => MyPlace(v, { count: "[count]", open, join: "[join]", addName: "[addName]", takeMeOff: "[off]" });
 thenComponent("MyPlace", "my-place", { status: "can-join" }, card(), "[count][join]", "on the card: one tap to be in");
 thenComponent("MyPlace", "my-place", { status: "closed" }, card(), "[count]", "on the card, closed");
-thenComponent("MyPlace", "my-place", { status: "in", name: "Ann" }, card(), "[count] You're in, Ann [off]", "on the card, in");
+thenComponent("MyPlace", "my-place", { status: "in", name: "Ann" }, card(), "[count] You're in You're in, Ann [off]", "on the card, in");
 test("on the card the rest is folded until you press it, and unfolded after a tap", () => {
   assert.doesNotMatch(card(false)({ status: "in" }), /<details[^>]* open/);
   assert.match(card(true)({ status: "in" }), /<details[^>]* open/);

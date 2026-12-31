@@ -14,25 +14,38 @@ body[data-theme="calm"] { background: transparent; }
 #app .you .mid { font-size: 22px; color: #115447; }
 #app .you .mid::before { content: "\2713" / ""; margin-right: 10px; }
 
-/* Folded: the squares and one line. Everything else opens on a press. */
-#app:has(.fold) { padding: 16px; }
-.fold .count { display: grid; gap: 12px; }
-.fold .count > span { color: #566769; }
+/* The strip: small enough for a page's header. Tiny squares, the number, and the button or where you stand. The rest opens on a press. */
+#app:has(.fold) { padding: 6px 8px; }
+.fold:not(details), .fold > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 32px; }
+.fold .count { display: contents; }
+.fold .squares { display: grid; grid-template-columns: repeat(var(--row), 8px); gap: 2px; flex: none; }
+.fold .squares b { width: 8px; height: 8px; border-radius: 2px; border-width: 1px; }
+.fold .bar { width: 120px; height: 12px; }
+.fold .meter { width: 120px; }
+.fold .count > span { color: #566769; font-size: 14px; white-space: nowrap; }
 .fold .count > span b { font-weight: inherit; }
-.fold:not([open]) > summary .legend { display: none; }
-.fold > summary { list-style: none; text-decoration: none; font-weight: 400; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 14px; }
-.fold > summary .count { display: contents; }
-.fold > summary .squares, .fold > summary .bar, .fold > summary .legend { width: 100%; }
-.fold > summary .legend { order: 3; }
+.fold .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fold .legend { width: 100%; order: 3; padding-top: 6px; }
+.fold:not([open]) .legend { display: none; }
+.fold > .btn, .fold > .stack { width: auto; margin: 0 0 0 auto; }
+#app .fold > .btn, #app .fold > .stack .btn { width: auto; height: 32px; min-height: 0; padding: 6px 12px; font-size: 14px; line-height: 18px; border-radius: 6px; }
+.fold > .err { width: 100%; order: 4; }
+.fold > summary { list-style: none; text-decoration: none; font-weight: 400; padding: 0; margin: 0; }
 .fold > summary::-webkit-details-marker { display: none; }
-.fold .state { margin-left: auto; font-weight: 600; color: #17695a; overflow-wrap: anywhere; }
-.fold .state::after { content: " \25BE" / ""; }
-.fold[open] .state::after { content: " \25B4" / ""; }
-.fold > summary:focus-visible { outline: 3px solid #17695a; outline-offset: 6px; border-radius: 4px; }
-.fold .more { display: grid; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #dde4e4; }
-.fold .stack { margin-top: 14px; }
-.fold .ask { margin-top: 14px; }
-.fold > .link { margin-top: 12px; }
-.fold > .btn { width: 100%; margin-top: 14px; }
+.fold .state { margin-left: auto; font-weight: 600; font-size: 14px; color: #17695a; white-space: nowrap; }
+.fold .state::after { content: ""; display: inline-block; margin-left: 7px; border: 4.5px solid transparent; border-right: 6px solid currentColor; border-left: 0; vertical-align: 0; }
+.fold[open] .state::after { border: 4.5px solid transparent; border-top: 6px solid currentColor; border-bottom: 0; vertical-align: 1px; }
+.fold > summary:focus-visible { outline: 3px solid #17695a; outline-offset: 2px; border-radius: 4px; }
 .fold[open] > summary { margin-bottom: 0; }
+.fold .more { display: grid; gap: 14px; margin: 8px 0 6px; }
+.fold .more .ask, .fold .more .hint { font-size: 15px; }
+.fold .more .stack { margin: 0; }
 .fold .more .c:empty { display: none; }
+/* Tabs without script: three radio buttons, their labels in a row, and the one chosen shows its pane. */
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 4px; position: relative; }
+.tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+.tabs > label { grid-row: 1; padding: 8px 4px; text-align: center; font-size: 14px; font-weight: 600; color: #566769; border-bottom: 2px solid #dde4e4; cursor: pointer; }
+.tabs > input:checked + label { color: #17695a; border-color: #17695a; }
+.tabs > input:focus-visible + label { outline: 3px solid #17695a; outline-offset: -3px; border-radius: 6px; }
+.tabs > .pane { grid-column: 1 / -1; grid-row: 2; display: none; padding-top: 14px; }
+.tabs > input:checked + label + .pane { display: grid; gap: 14px; align-content: start; }

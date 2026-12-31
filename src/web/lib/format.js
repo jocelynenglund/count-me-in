@@ -33,9 +33,12 @@ export const topBar = (left, right = "") =>
 export const meter = ({ count, goal, meterBoxes, meterOn }) =>
   `<div class="meter" style="--n:${meterBoxes}" role="img" aria-label="${count} of ${goal}">${"<b class=on></b>".repeat(meterOn)}${"<b></b>".repeat(meterBoxes - meterOn)}</div>`;
 
+/** How many squares in a row on the card's strip: two rows for most goals, three at the most. */
+export const perRow = (n) => (n <= 10 ? n : n <= 30 ? Math.ceil(n / 2) : 20);
+
 /** One square per person up to the goal, for a small space. A big goal falls back to the boxes meter. */
 export const squares = (v) => v.goal > 60 ? meter(v)
-  : `<div class="squares" role="img" aria-label="${v.count} of ${v.goal}">${"<b class=on></b>".repeat(v.count)}${"<b></b>".repeat(Math.max(0, v.goal - v.count))}</div>`;
+  : `<div class="squares" style="--row:${perRow(Math.max(v.goal, v.count))}" role="img" aria-label="${v.count} of ${v.goal}">${"<b class=on></b>".repeat(v.count)}${"<b></b>".repeat(Math.max(0, v.goal - v.count))}</div>`;
 
 /** One button per look; the pressed one is the pitch's look. Shared by the start page's and the owner page's picker. */
 export const lookButtons = (choices) => choices

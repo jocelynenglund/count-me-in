@@ -52,9 +52,18 @@ test("any page may frame the check; nobody may frame the other pages", () => {
 test("widget.js sizes the frame that told its height, and listens to nobody else", () => {
   let hear; const mine = { contentWindow: {}, style: {} }, other = { contentWindow: {}, style: {} };
   new Function("document", "addEventListener", web("widget.js"))(
-    { currentScript: { src: "https://countmein.itsybit.se/widget.js" }, querySelectorAll: () => [other, mine] }, (_, fn) => { hear = fn; });
+    { currentScript: { src: "https://countmein.itsybit.se/widget.js" }, querySelectorAll: () => [other, mine] }, (kind, fn) => { if (kind === "message") hear = fn; });
   hear({ origin: "https://evil.example", source: mine.contentWindow, data: { type: "countmein:height", height: 9 } });
   assert.equal(mine.style.height, undefined);
   hear({ origin: "https://countmein.itsybit.se", source: mine.contentWindow, data: { type: "countmein:height", height: 240 } });
   assert.deepEqual([mine.style.height, other.style.height], ["240px", undefined]);
+});
+
+test("pressed open, the strip says so, and says so again when only that changes", () => {
+  const sent = []; let changed; let open = null;
+  globalThis.window = { parent: { postMessage: (m) => sent.push(m) } };
+  globalThis.ResizeObserver = class { constructor(fn) { changed = fn; } observe() {} };
+  tellHeight({ getBoundingClientRect: () => ({ height: 44 }), querySelector: () => open });
+  open = {}; changed();
+  assert.deepEqual(sent, [{ type: "countmein:height", height: 44 }, { type: "countmein:height", height: 44, open: true }]);
 });

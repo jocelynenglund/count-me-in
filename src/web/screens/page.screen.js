@@ -7,7 +7,10 @@ const app = () => document.getElementById("app");
 export function show(screen, html, theme = "calm") {
   document.body.dataset.screen = screen;
   document.body.dataset.theme = theme;
+  const tab = app().querySelector?.('input[name="tab"]:checked')?.id; // drawn again after a press: stay on the same tab
   app().innerHTML = html;
+  const same = tab && document.getElementById(tab);
+  if (same) same.checked = true;
 }
 
 export const showMissing = (err) => show("closed", Missing(err));
