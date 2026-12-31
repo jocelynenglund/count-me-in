@@ -11,12 +11,12 @@ namespace CountMeIn.Features.StartAnInterestCheck;
 public sealed record LookChoice(string Theme, string Label, bool Picked);
 public sealed record LookChoicesView(IReadOnlyList<LookChoice> Choices);
 
-/// <summary>Look Choices: the looks on offer, the check's own picked (classic when there is no check or no choice yet).</summary>
+/// <summary>Look Choices: the looks on offer, the check's own picked (calm when there is no check or no choice yet).</summary>
 public static class LookChoices
 {
     public static LookChoicesView Project(IReadOnlyList<object> history)
     {
-        var theme = history.OfType<ThemeChosen>().LastOrDefault()?.Theme ?? "classic";
+        var theme = history.OfType<ThemeChosen>().LastOrDefault()?.Theme ?? Themes.Default;
         return new(Themes.Labels.Select(t => new LookChoice(t.Theme, t.Label, t.Theme == theme)).ToList());
     }
 

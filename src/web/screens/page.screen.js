@@ -4,7 +4,7 @@ import { Missing } from "./page.chrome.js";
 const app = () => document.getElementById("app");
 
 /** Draw a screen. `screen` and `theme` are the body hooks poster.css styles by. */
-export function show(screen, html, theme = "classic") {
+export function show(screen, html, theme = "calm") {
   document.body.dataset.screen = screen;
   document.body.dataset.theme = theme;
   app().innerHTML = html;

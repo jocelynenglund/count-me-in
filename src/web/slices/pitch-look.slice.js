@@ -1,4 +1,4 @@
-// Which look the pitch and owner pages wear.
+// Which look the pitch page wears.
 import { req } from "../lib/api.js";
 import { record } from "../lib/loaded.js";
 

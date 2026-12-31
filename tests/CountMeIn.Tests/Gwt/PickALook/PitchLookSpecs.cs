@@ -10,10 +10,10 @@ public class PitchLookSpecs
     static readonly HistoryChapter Chapter = new("Pitch page, one view per part");
 
     [Fact]
-    public void Classic_until_a_theme_is_chosen() =>
-        Chapter.Scenario("Classic until a theme is chosen")
+    public void Calm_until_a_theme_is_chosen() =>
+        Chapter.Scenario("Calm until a theme is chosen")
             .Given(Started())
-            .ThenView("Pitch Look", h => PitchLook.Project(h), new PitchLookView("c1", "classic"));
+            .ThenView("Pitch Look", h => PitchLook.Project(h), new PitchLookView("c1", "calm"));
 
     [Fact]
     public void Christmas_once_chosen() =>

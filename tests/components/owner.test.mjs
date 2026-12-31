@@ -53,11 +53,11 @@ thenComponent("CloseState", "close-state", { status: "closed-by-owner" }, closeS
 thenComponent("CloseState", "close-state", { status: "closed-by-date" }, closeState, "Closed", "closed by its date");
 thenComponent("CloseButton", "(none)", undefined, CloseButton, "Close it", "the button");
 
-const looks = { choices: [{ theme: "classic", label: "Classic", picked: true }, { theme: "christmas", label: "Christmas", picked: false }] };
-thenComponent("LookPicker", "check-look-choices", looks, LookPicker, "The look Classic Christmas", "classic picked");
+const looks = { choices: [{ theme: "calm", label: "Calm", picked: true }, { theme: "classic", label: "Poster", picked: false }, { theme: "christmas", label: "Christmas", picked: false }] };
+thenComponent("LookPicker", "check-look-choices", looks, LookPicker, "The look Calm Poster Christmas", "calm picked");
 test("LookPicker presses the picked look only", () => {
-  const html = LookPicker({ choices: [{ theme: "classic", label: "Classic", picked: false }, { theme: "christmas", label: "Christmas", picked: true }] });
-  assert.match(html, /data-theme="classic" aria-pressed="false"/);
+  const html = LookPicker({ choices: [{ theme: "calm", label: "Calm", picked: false }, { theme: "classic", label: "Poster", picked: false }, { theme: "christmas", label: "Christmas", picked: true }] });
+  assert.match(html, /data-theme="calm" aria-pressed="false"/);
   assert.match(html, /data-theme="christmas" aria-pressed="true"/);
 });
 

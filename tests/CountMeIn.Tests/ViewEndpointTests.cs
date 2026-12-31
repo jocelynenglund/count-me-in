@@ -50,9 +50,9 @@ public class ViewEndpointTests
         count.GetProperty("goal").GetInt32().ShouldBe(4);
         count.GetProperty("meterBoxes").GetInt32().ShouldBe(4);
         count.GetProperty("meterOn").GetInt32().ShouldBe(1);
-        (await TestApi.Json(await api.Get("checks/demo/views/pitch-look"))).GetProperty("theme").GetString().ShouldBe("classic");
+        (await TestApi.Json(await api.Get("checks/demo/views/pitch-look"))).GetProperty("theme").GetString().ShouldBe("calm");
         var looks = await TestApi.Json(await api.Get("checks/demo/views/look-choices"));
-        looks.GetProperty("choices").GetArrayLength().ShouldBe(2);
+        looks.GetProperty("choices").GetArrayLength().ShouldBe(3);
         var form = await TestApi.Json(await api.Get("views/start-form"));
         form.GetProperty("defaultGoal").GetInt32().ShouldBe(10);
         var firstLooks = await TestApi.Json(await api.Get("views/look-choices"));

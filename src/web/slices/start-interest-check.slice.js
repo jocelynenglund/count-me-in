@@ -3,12 +3,12 @@ import { req, newId } from "../lib/api.js";
 import * as device from "../lib/device.js";
 import { esc, lookButtons } from "../lib/format.js";
 
-/** Start a check; the look picked on the form is applied right after (the owner page can change it again). */
+/** Start a check; `theme` is the look picked on the form, if it isn't the one a check starts with. It is applied right after (the owner page can change it again). */
 export async function send({ title, pitch, goal, closesOn, theme }) {
   const checkId = newId();
   const { ownerKey } = await req("POST", "/checks", { body: { checkId, title, pitch, goal, closesOn } });
   device.rememberOwnerKey(checkId, ownerKey);
-  if (theme && theme !== "classic") await req("POST", `/checks/${encodeURIComponent(checkId)}/theme`, { ownerKey, body: { theme } }).catch(() => {});
+  if (theme) await req("POST", `/checks/${encodeURIComponent(checkId)}/theme`, { ownerKey, body: { theme } }).catch(() => {});
   return { checkId, ownerKey };
 }
 
@@ -40,7 +40,8 @@ export function StartLookPicker(v) {
 
 /** Preview a look on the form, send the form, then onDone({ checkId, ownerKey }) or onError(message). */
 export function wire(root, { looks, onDone, onError }) {
-  let theme = looks.choices.find((c) => c.picked)?.theme;
+  const usual = looks.choices.find((c) => c.picked)?.theme;
+  let theme = usual;
   const buttons = root.querySelectorAll(".look");
   buttons.forEach((b) => b.addEventListener("click", () => {
     theme = b.dataset.theme;
@@ -50,7 +51,7 @@ export function wire(root, { looks, onDone, onError }) {
   root.querySelector("#start")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
-    try { onDone(await send({ title: f.get("title"), pitch: f.get("pitch"), goal: Number(f.get("goal")), closesOn: f.get("closesOn") || undefined, theme })); }
+    try { onDone(await send({ title: f.get("title"), pitch: f.get("pitch"), goal: Number(f.get("goal")), closesOn: f.get("closesOn") || undefined, theme: theme === usual ? undefined : theme })); }
     catch (err) { onError(err.message); }
   });
 }

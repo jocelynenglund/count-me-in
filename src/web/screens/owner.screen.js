@@ -1,5 +1,5 @@
 // /?c=<id>&owner#k=<key> : how it's going, and closing it (owner). The key stays in the fragment
-// (so it never reaches a server log) and on this device.
+// (so it never reaches a server log) and on this device. Always the calm look: the look picked here is the pitch's.
 export const screen = "Owner page";
 import { read as readOwnerProgress, OwnerProgress } from "../slices/owner-progress.slice.js";
 import { read as readSignupsPerDay, SignupsChart } from "../slices/signups-per-day.slice.js";
@@ -11,7 +11,6 @@ import { read as readCloseState, CloseState } from "../slices/close-state.slice.
 import { CloseButton, wire as wireClose } from "../slices/close-interest-check.slice.js";
 import { read as readCheckLookChoices } from "../slices/check-look-choices.slice.js";
 import { LookPicker, wire as wireChooseTheme } from "../slices/choose-theme.slice.js";
-import { read as readPitchLook, PageTheme } from "../slices/pitch-look.slice.js";
 import { read as readShareLinks, ShareBox } from "../slices/share-links.slice.js";
 import { ownerKeyFor } from "../lib/device.js";
 import { TopBar } from "./page.chrome.js";
@@ -20,11 +19,11 @@ import { showPitch } from "./pitch.screen.js";
 
 export async function showOwner(checkId) {
   const ownerKey = ownerKeyFor(checkId);
-  let progress, chart, people, reachable, closing, closed, looks, look;
+  let progress, chart, people, reachable, closing, closed, looks;
   try {
-    [progress, chart, people, reachable, closing, closed, looks, look] = await Promise.all([
+    [progress, chart, people, reachable, closing, closed, looks] = await Promise.all([
       readOwnerProgress(checkId, ownerKey), readSignupsPerDay(checkId, ownerKey), readWhosIn(checkId, ownerKey), readReachablePeople(checkId, ownerKey),
-      readClosingDate(checkId, ownerKey), readCloseState(checkId, ownerKey), readCheckLookChoices(checkId), readPitchLook(checkId),
+      readClosingDate(checkId, ownerKey), readCloseState(checkId, ownerKey), readCheckLookChoices(checkId),
     ]);
   } catch (err) { return err.status === 403 ? showPitch(checkId) : showMissing(err); }
   const links = readShareLinks(checkId);
@@ -41,7 +40,7 @@ export async function showOwner(checkId) {
       ${LookPicker(looks)}
       <p class="err" hidden></p>
       ${CloseState(closed, { close: CloseButton() })}
-    </main>`, PageTheme(look));
+    </main>`);
 
   const again = { checkId, ownerKey, onDone: () => showOwner(checkId), onError: showError };
   wireCopyEmails(root(), { people: reachable.people });
