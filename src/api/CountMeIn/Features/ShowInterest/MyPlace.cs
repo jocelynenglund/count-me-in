@@ -48,6 +48,7 @@ public static class MyPlace
                     if (!latest.ContainsKey(s.PersonId)) order.Add(s.PersonId);
                     latest[s.PersonId] = s; isIn.Add(s.PersonId); break;
                 case InterestWithdrawn w: isIn.Remove(w.PersonId); break;
+                case NameAdded n when latest.TryGetValue(n.PersonId, out var s): latest[n.PersonId] = s with { Name = n.Name }; break;
             }
         return order.Where(isIn.Contains).Select(id => latest[id]).ToList();
     }

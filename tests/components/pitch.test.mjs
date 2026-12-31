@@ -5,6 +5,8 @@ import { PitchCard } from "../../src/web/slices/pitch-card.slice.js";
 import { PitchCount } from "../../src/web/slices/pitch-count.slice.js";
 import { MyPlace } from "../../src/web/slices/my-place.slice.js";
 import { CountMeInForm } from "../../src/web/slices/count-me-in.slice.js";
+import { OneTapButton } from "../../src/web/slices/count-me-in-with-one-tap.slice.js";
+import { AddMyNameForm } from "../../src/web/slices/add-my-name.slice.js";
 import { TakeMeOffButton } from "../../src/web/slices/change-my-mind.slice.js";
 import { PageTheme } from "../../src/web/slices/pitch-look.slice.js";
 
@@ -45,6 +47,13 @@ thenComponent("MyPlace", "my-place", { status: "can-join", suggestedName: "Ann" 
 thenComponent("MyPlace", "my-place", { status: "in", name: "Ann" }, myPlace, "You're in, Ann [takeMeOff]", "in");
 thenComponent("MyPlace", "my-place", { status: "in" }, myPlace, "You're in [takeMeOff]", "in, no name");
 thenComponent("MyPlace", "my-place", { status: "closed" }, myPlace, "", "closed: nothing");
+
+const inFrame = (v) => MyPlace(v, { join: "[tap]", addName: "[addName]", takeMeOff: "[takeMeOff]" });
+thenComponent("MyPlace", "my-place", { status: "in" }, inFrame, "You're in [addName] [takeMeOff]", "in with one tap: the box for a name");
+thenComponent("MyPlace", "my-place", { status: "in", name: "Ann" }, inFrame, "You're in, Ann [takeMeOff]", "a name was added: no box");
+thenComponent("OneTapButton", "(none)", undefined, OneTapButton, "Count me in", "the button, nothing asked");
+thenComponent("AddMyNameForm", "(none)", { name: "" }, AddMyNameForm, "Your name (optional) Add", "the box");
+test("AddMyNameForm prefills the name it is given", () => assert.match(AddMyNameForm({ name: 'A"nn' }), /value="A&quot;nn"/));
 
 thenComponent("CountMeInForm", "(none)", { name: "Ann" }, CountMeInForm, "Your name Email (optional, to hear if it's on) Count me in", "the form");
 test("CountMeInForm prefills the name it is given", () => assert.match(CountMeInForm({ name: 'A"nn' }), /<form id="in"[^>]*data-component="CountMeInForm"[\s\S]*name="name" maxlength="60" value="A&quot;nn"/));

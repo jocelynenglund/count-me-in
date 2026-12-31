@@ -52,6 +52,7 @@ public static class MyInterestChecks
         InterestCheckStarted x => x.CheckId,
         InterestShown x => x.CheckId,
         InterestWithdrawn x => x.CheckId,
+        NameAdded x => x.CheckId,
         InterestCheckClosed x => x.CheckId,
         ThemeChosen x => x.CheckId,
         ClosingDateChanged x => x.CheckId,

@@ -7,6 +7,8 @@ body[data-theme="calm"] { background: transparent; }
 #app .top { display: none; } #app .body { padding: 0; }
 /* The device's own font: a frame on someone's page shouldn't make their visitors fetch fonts from Google. */
 #app, #app * { font-family: system-ui, sans-serif; }
+#app #myname label { font-weight: 600; font-size: 15px; }
+#app #myname .in { padding: 10px 12px; }
 /* Nothing around the frame says it worked, so this does. */
 #app .you { background: #dff0e6; border-radius: 8px; padding: 14px 16px; }
 #app .you .mid { font-size: 22px; color: #115447; }

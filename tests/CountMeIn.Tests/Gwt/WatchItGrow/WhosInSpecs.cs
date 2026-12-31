@@ -20,4 +20,10 @@ public class WhosInSpecs
         Chapter.Scenario("Nobody yet")
             .Given(Started())
             .ThenView("Who's In", h => WhosIn.Project(h), new WhosInView([]));
+
+    [Fact]
+    public void Ann_gave_a_name_one_person_didnt() =>
+        Chapter.Scenario("Ann gave a name, one person didn't")
+            .Given(Started(), Tapped("c1", "p1"), Named("c1", "p1", "Ann"), Tapped("c1", "p2"))
+            .ThenView("Who's In", h => WhosIn.Project(h), new WhosInView([new("Ann", false), new("Someone", false)]));
 }

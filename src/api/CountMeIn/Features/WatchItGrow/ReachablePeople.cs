@@ -15,7 +15,7 @@ public sealed record ReachablePeopleView(IReadOnlyList<ReachablePerson> People);
 public static class ReachablePeople
 {
     public static ReachablePeopleView Project(IReadOnlyList<object> history) =>
-        new(PeopleIn(history).Where(p => !string.IsNullOrEmpty(p.Email)).Select(p => new ReachablePerson(p.Name, p.Email!)).ToList());
+        new(PeopleIn(history).Where(p => !string.IsNullOrEmpty(p.Email)).Select(p => new ReachablePerson(p.Name ?? "Someone", p.Email!)).ToList());
 
     /// <summary>This view's fold: everyone who is in now, in the order they first joined, with their latest name and email.</summary>
     private static List<InterestShown> PeopleIn(IReadOnlyList<object> history)
@@ -30,6 +30,7 @@ public static class ReachablePeople
                     if (!latest.ContainsKey(s.PersonId)) order.Add(s.PersonId);
                     latest[s.PersonId] = s; isIn.Add(s.PersonId); break;
                 case InterestWithdrawn w: isIn.Remove(w.PersonId); break;
+                case NameAdded n when latest.TryGetValue(n.PersonId, out var s): latest[n.PersonId] = s with { Name = n.Name }; break;
             }
         return order.Where(isIn.Contains).Select(id => latest[id]).ToList();
     }

@@ -17,6 +17,7 @@ public static class PublicLog
         [nameof(InterestCheckStarted)] = ["checkId", "title", "pitch", "goal", "closesOn"],
         [nameof(InterestShown)] = ["checkId", "person", "on"],
         [nameof(InterestWithdrawn)] = ["checkId", "person", "on"],
+        [nameof(NameAdded)] = ["checkId", "person"],
         [nameof(InterestCheckClosed)] = ["checkId", "on"],
         [nameof(ThemeChosen)] = ["checkId", "theme"],
         [nameof(ClosingDateChanged)] = ["checkId", "closesOn"],

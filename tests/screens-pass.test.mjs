@@ -111,6 +111,7 @@ const STATES = [
   { screen: "pitch", name: "closed by the owner", views: pitchViews(card({ status: "closed" }), { status: "closed" }, { open: false }) },
   { screen: "pitch", name: "closed by its date", views: pitchViews(card({ status: "closed", closesOn: "2026-11-05", closedByDate: true }), { status: "closed" }, { open: false }) },
   { screen: "embed", name: "open, can join", views: { "pitch-count": count(), "my-place": { status: "can-join" } } },
+  { screen: "embed", name: "open, in with one tap", views: { "pitch-count": count({ count: 4, meterOn: 4 }), "my-place": { status: "in" } } },
   { screen: "embed", name: "open, in", views: { "pitch-count": count({ count: 4, meterOn: 4 }), "my-place": { status: "in", name: "Ann" } } },
   { screen: "embed", name: "closed", views: { "pitch-count": count({ open: false }), "my-place": { status: "closed" } } },
   { screen: "owner", name: "open", owner: "K1", views: ownerViews() },

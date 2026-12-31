@@ -1,4 +1,4 @@
-// embed.html?c=<id> : the count and the form, for an iframe on another page.
+// embed.html?c=<id> : the count and a button to be in, for an iframe on another page.
 // A page of its own, not a mode of index.html, so web.config can say who may frame it
 // without also letting them frame the owner page.
 import { showEmbed } from "./screens/embed.screen.js";
