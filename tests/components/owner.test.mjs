@@ -64,10 +64,15 @@ test("LookPicker presses the picked look only", () => {
   assert.match(html, /data-theme="christmas" aria-pressed="true"/);
 });
 
-const links = { share: "https://countmein.itsybit.se/?c=a1", ownerLink: "https://countmein.itsybit.se/?c=a1&owner#k=K", isNew: false };
-thenComponent("ShareBox", "share-links", links, ShareBox, "countmein.itsybit.se/?c=a1 Copy link", "the link");
+const links = { share: "https://countmein.itsybit.se/?c=a1", ownerLink: "https://countmein.itsybit.se/?c=a1&owner#k=K", isNew: false, widget: '<iframe src="https://countmein.itsybit.se/embed.html?c=a1"></iframe>' };
+thenComponent("ShareBox", "share-links", links, ShareBox, "countmein.itsybit.se/?c=a1 Copy link On your own website Copy widget Shows the count and the button. Write what it's about around it.", "the link and the widget");
 thenComponent("ShareBox", "share-links", { ...links, isNew: true }, ShareBox,
-  "Keep this page's link. It's your key to see who's in and to close it. Copy my private link countmein.itsybit.se/?c=a1 Copy link", "first visit: keep your link");
+  "Keep this page's link. It's your key to see who's in and to close it. Copy my private link countmein.itsybit.se/?c=a1 Copy link On your own website Copy widget Shows the count and the button. Write what it's about around it.", "first visit: keep your link");
+test("ShareBox copies the widget, never with the owner key", () => {
+  const html = ShareBox({ ...links, isNew: false });
+  assert.match(html, /data-copy="&lt;iframe src=&quot;https:\/\/countmein\.itsybit\.se\/embed\.html\?c=a1&quot;/);
+  assert.doesNotMatch(html, /#k=/);
+});
 test("ShareBox copies the right links", () => {
   const html = ShareBox({ ...links, isNew: true });
   assert.match(html, /data-copy="https:\/\/countmein\.itsybit\.se\/\?c=a1&amp;owner#k=K"/);
