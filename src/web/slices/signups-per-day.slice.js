@@ -6,9 +6,14 @@ import { weekday } from "../lib/format.js";
 export const read = (checkId, ownerKey) =>
   req("GET", `/checks/${encodeURIComponent(checkId)}/views/signups-per-day`, { ownerKey }).then((v) => record("signupsPerDay", v));
 
-/** Sign-ups per day, the last seven days; no chart when nobody ever signed up (view: signupsPerDay). */
+/** Sign-ups per day, the last seven days; a line while they all came on one day, nothing when nobody ever signed up (view: signupsPerDay). */
 export function SignupsChart(v) {
   if (!v.days.length) return `<div class="c" data-component="SignupsChart"></div>`;
+  const busy = v.days.filter((d) => d.in);
+  if (busy.length < 2) {
+    const day = busy[0]?.day;
+    return `<div class="c" data-component="SignupsChart">${day ? `<p class="hint">${busy[0].in} signed up ${day === v.days.at(-1).day ? "today" : `on ${weekday(day)}`}</p>` : ""}</div>`;
+  }
   const max = Math.max(1, ...v.days.map((d) => d.in));
   const last = v.days.length - 1;
   return `<div class="c" data-component="SignupsChart"><div class="field"><span>Sign-ups per day</span></div>

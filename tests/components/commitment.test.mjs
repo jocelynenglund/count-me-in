@@ -53,10 +53,10 @@ thenComponent("MyReminders", "my-reminders", { status: "on", howOften: "every we
 thenComponent("MyReminders", "my-reminders", { status: "on", howOften: "every day", time: "08:00" }, reminders, "We remind you every day at 08:00 Change it [form] [stop]", "every day");
 thenComponent("MyReminders", "my-reminders", { status: "none" }, reminders, "", "not committed, or completed: nothing");
 
-const who = (v) => WhoHasCommitted(v, { turn: "[turn]" });
+const who = (v) => WhoHasCommitted(v);
 thenComponent("WhoHasCommitted", "who-has-committed", { commitment: true, people: [{ name: "Ann", progress: "on track" }, { name: "Someone", progress: "quiet" }] }, who, "Committed Ann on track Someone", "quiet is not mentioned");
 thenComponent("WhoHasCommitted", "who-has-committed", { commitment: true, people: [] }, who, "Nobody has committed yet. Share the link.", "nobody yet");
-thenComponent("WhoHasCommitted", "who-has-committed", { commitment: false, people: [] }, who, "[turn]", "an interest check: the way to turn it");
+thenComponent("WhoHasCommitted", "who-has-committed", { commitment: false, people: [] }, who, "", "an interest check: nothing");
 test("WhoHasCommitted escapes names", () => assert.match(who({ commitment: true, people: [{ name: "<b>x", progress: "quiet" }] }), /&lt;b&gt;x/));
 
 thenComponent("CommitButton", "(none)", undefined, CommitButton, "I commit", "the button");

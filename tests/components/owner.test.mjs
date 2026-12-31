@@ -21,6 +21,11 @@ const day = (n) => `2026-11-0${n}`;
 const days = [0, 0, 1, 0, 2, 0, 4].map((n, i) => ({ day: day(i + 1), in: n }));
 thenComponent("SignupsChart", "signups-per-day", { days }, SignupsChart,
   "Sign-ups per day 0 0 1 0 2 0 4 Sun Mon Tue Wed Thu Fri Today", "seven days");
+thenComponent("OwnerProgress", "owner-progress", progress({ closesOn: "2026-11-12" }), (v) => OwnerProgress(v, { meter: "[meter]" }), "Board-game club [meter] 7 to go, closes 12 Nov", "a commitment: its own meter");
+const quiet = (n) => [{ day: "2026-11-07", in: 0 }, { day: "2026-11-08", in: 0 }, { day: "2026-11-09", in: n }];
+thenComponent("SignupsChart", "signups-per-day", { days: quiet(2) }, SignupsChart, "2 signed up today", "all on one day: a line, no chart");
+thenComponent("SignupsChart", "signups-per-day", { days: [{ day: "2026-11-07", in: 3 }, ...quiet(0).slice(1)] }, SignupsChart, "3 signed up on Sat", "all on one earlier day");
+thenComponent("SignupsChart", "signups-per-day", { days: quiet(0) }, SignupsChart, "", "nobody this week: nothing");
 thenComponent("SignupsChart", "signups-per-day", { days: [] }, SignupsChart, "", "nobody ever: no chart");
 test("SignupsChart scales bars to the busiest day; empty days are thin", () => {
   const html = SignupsChart({ days });

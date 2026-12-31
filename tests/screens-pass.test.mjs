@@ -98,7 +98,7 @@ const progress = (over) => ({ title: "Board-game club", count: 3, goal: 10, toGo
 const days = [0, 0, 1, 0, 2, 0, 4].map((n, i) => ({ day: `2026-11-0${i + 1}`, in: n }));
 const pitchViews = (card$, place, over = {}) => ({ "pitch-card": card$, "pitch-count": count(over), "my-place": place, "pitch-look": { theme: "christmas" } });
 const ownerViews = (over = {}) => ({
-  "owner-progress": progress(), "signups-per-day": { days }, "who-has-committed": { commitment: false, people: [] }, "whos-in": { people: [{ name: "Ann", leftEmail: true }, { name: "Bo", leftEmail: false }] },
+  "owner-progress": progress(), "signups-per-day": { days }, "commitment-meter": { goal: 27, committed: 2, onTrack: 1, completed: 1, interested: 0 }, "who-has-committed": { commitment: false, people: [] }, "whos-in": { people: [{ name: "Ann", leftEmail: true }, { name: "Bo", leftEmail: false }] },
   "reachable-people": { people: [{ name: "Ann", email: "ann@example.com" }] }, "closing-date": { closesOn: "2026-11-12", canChange: true, earliest: "2026-11-09" },
   "close-state": { status: "open" }, "look-choices": looks("calm"), ...over,
 });
