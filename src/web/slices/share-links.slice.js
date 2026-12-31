@@ -7,7 +7,7 @@ export function read(checkId) {
   const share = new URL(`./?c=${checkId}`, location.href).toString();
   const ownerLink = new URL(`./?c=${checkId}&owner#k=${ownerKeyFor(checkId)}`, location.href).toString();
   const at = (file) => new URL(file, location.href).toString();
-  const widget = `<iframe src="${at(`./embed.html?c=${checkId}`)}" title="Count me in" style="border:0;width:100%;max-width:420px;height:170px"></iframe>\n<script async src="${at("./widget.js")}"></script>`;
+  const widget = `<iframe src="${at(`./embed.html?c=${checkId}`)}" title="Count me in" style="border:0;width:100%;max-width:420px;height:46px"></iframe>\n<script async src="${at("./widget.js")}"></script>`;
   return record("shareLinks", { share, ownerLink, widget, isNew: new URLSearchParams(location.search).has("new") });
 }
 

@@ -72,9 +72,9 @@ thenComponent("TurnIntoCommitmentButton", "(none)", undefined, TurnIntoCommitmen
   "Turn it into a commitment People go from \"I'd be in\" to \"I will\". Everyone who's in is asked to commit the next time they open the page.", "the button");
 
 const card = (open) => (v) => MyCommitment(v, { ...parts, count: "[count]", open });
-thenComponent("MyCommitment", "my-commitment", { status: "open" }, card(), "[count] [commit]", "card: one tap to commit");
-thenComponent("MyCommitment", "my-commitment", { status: "interested" }, card(), "[count] You were interested. Do you commit? [commit] [leave]", "card: counted in before");
-thenComponent("MyCommitment", "my-commitment", { status: "committed" }, card(), "[count] You've committed [progress] [addName] [reminders] [drop]", "card: committed");
+thenComponent("MyCommitment", "my-commitment", { status: "open" }, card(), "[count][commit]", "card: one tap to commit");
+thenComponent("MyCommitment", "my-commitment", { status: "interested" }, card(), "[count] Commit? You were interested, and now it's a commitment. Do you commit? [commit] [leave]", "card: counted in before");
+thenComponent("MyCommitment", "my-commitment", { status: "committed" }, card(), "[count] Committed Progress [progress] Remind me [reminders] You You've committed [addName][drop]", "card: committed");
 thenComponent("MyCommitment", "my-commitment", { status: "closed" }, card(), "[count]", "card: closed");
 test("the card is folded until you press it, and unfolded after a tap", () => {
   assert.doesNotMatch(card(false)({ status: "committed" }), /<details[^>]* open/);
@@ -85,3 +85,6 @@ test("the choice made on the card is ready on the full page; anything else is ig
   for (const bad of ["", "#remind", "#remind=Someday,08:30", '#remind=Friday,"><b>', "#remind=Friday,25:00"]) assert.equal(chosenOnCard(bad), undefined);
   assert.match(RemindMeForm({ when: "every day", time: "08:30" }), /<option value="every day" selected>[^]*value="08:30"/);
 });
+const inTab = (v) => MyReminders(v, { form: "[form]", stop: "[stop]", bare: true });
+thenComponent("MyReminders", "my-reminders", { status: "off" }, inTab, "[form]", "in its tab: the form at once");
+thenComponent("MyReminders", "my-reminders", { status: "none" }, inTab, "Nothing left to remind you of.", "in its tab, completed");

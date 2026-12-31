@@ -17,8 +17,8 @@ export const read = (checkId) =>
 export function MyPlace(v, slots = {}) {
   if (slots.count) {
     if (v.status !== "in") return `<div class="fold" data-component="MyPlace">${slots.count}${v.status === "can-join" ? slots.join ?? "" : ""}</div>`;
-    return `<details class="fold" data-component="MyPlace"${slots.open ? " open" : ""}><summary>${slots.count}<span class="state">You're in${v.name ? ", " + esc(v.name) : ""}</span></summary>
-        <div class="more"><p class="err" hidden></p>
+    return `<details class="fold" data-component="MyPlace"${slots.open ? " open" : ""}><summary>${slots.count}<span class="state">You're in</span></summary>
+        <div class="more">${v.name ? `<p class="ask">You're in, ${esc(v.name)}</p>` : ""}<p class="err" hidden></p>
         ${v.name ? "" : slots.addName ?? ""}
         ${slots.takeMeOff ?? ""}</div></details>`;
   }

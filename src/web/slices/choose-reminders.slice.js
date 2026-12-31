@@ -16,7 +16,7 @@ export const RemindMeForm = ({ when = "Sunday", time = "19:00" } = {}, { away = 
         <label class="field"><span>When</span><select class="in" name="when">${DAYS.map((d) => `<option value="${d}"${d === when ? " selected" : ""}>${d}s</option>`).join("")}<option value="every day"${when === "every day" ? " selected" : ""}>Every day</option></select></label>
         <label class="field"><span>Time</span><input class="in" name="time" type="time" value="${time}" required></label>
       </div>
-      <p class="hint">A notification from this browser, no email. It asks if you've completed it or are on track.${away ? " The last step is on countmein.itsybit.se, in a new tab." : ""}</p>
+      <p class="hint">A notification from this browser, no email. ${away ? "You finish on countmein.itsybit.se." : "It asks if you've completed it or are on track."}</p>
       <p class="err" data-err="reminders" hidden></p>
       <button class="ghost" type="submit">Remind me</button>
     </form>`;

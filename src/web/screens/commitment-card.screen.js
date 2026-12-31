@@ -25,7 +25,7 @@ export async function showCommitmentCard(checkId, open = false) {
     count: CommitmentMeter(count), open,
     commit: CommitButton(), leave: TakeMeOffButton(), addName: AddMyNameForm({ name: mine.suggestedName }), drop: DropButton(),
     progress: MyProgress(progress, { onTrack: OnTrackButton(), completed: CompletedButton() }),
-    reminders: MyReminders(reminders, { form: RemindMeForm(undefined, { away: true }), stop: StopRemindersButton(), open: reminders.status === "off" }),
+    reminders: MyReminders(reminders, { form: RemindMeForm(undefined, { away: true }), stop: StopRemindersButton(), bare: true }),
   });
   show("embed", place, "calm");
 
