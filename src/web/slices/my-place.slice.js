@@ -9,14 +9,16 @@ export const read = (checkId) =>
     .then((v) => record("myPlace", { ...v, suggestedName: nameFor(checkId) }));
 
 /**
- * This device's place (view: myPlace): the form to count in when it can-join, "You're in" with a way out
- * when in, nothing when closed. `slots` are the controls, already drawn: join (CountMeInForm), takeMeOff (TakeMeOffButton).
+ * This device's place (view: myPlace): what to count in with when it can-join, "You're in" with a way out
+ * when in, nothing when closed. `slots` are the controls, already drawn: join (CountMeInForm or OneTapButton),
+ * addName (AddMyNameForm, only while there is no name), takeMeOff (TakeMeOffButton).
  */
 export function MyPlace(v, slots = {}) {
   if (v.status === "can-join") return `<div class="c" data-component="MyPlace">${slots.join ?? ""}</div>`;
   if (v.status === "in") {
     return `<div class="c" data-component="MyPlace"><div class="you"><div class="mid">You're in${v.name ? ", " + esc(v.name) : ""}</div></div>
         <p class="err" hidden></p>
+        ${v.name ? "" : slots.addName ?? ""}
         ${slots.takeMeOff ?? ""}</div>`;
   }
   return `<div class="c" data-component="MyPlace"></div>`;

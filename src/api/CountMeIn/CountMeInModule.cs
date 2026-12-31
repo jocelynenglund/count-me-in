@@ -46,6 +46,8 @@ public class CountMeInModule : IModule
         GetOwnerEvents.Map(group);
         CountMeInEndpoint.Map(group);
         ChangeMyMindEndpoint.Map(group);
+        CountMeInWithOneTapEndpoint.Map(group);
+        AddMyNameEndpoint.Map(group);
         CloseInterestCheckEndpoint.Map(group);
         ChooseThemeEndpoint.Map(group);
         ChangeClosingDateEndpoint.Map(group);

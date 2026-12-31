@@ -11,11 +11,11 @@ namespace CountMeIn.Features.WatchItGrow;
 public sealed record WhoIsIn(string Name, bool LeftEmail);
 public sealed record WhosInView(IReadOnlyList<WhoIsIn> People);
 
-/// <summary>Who's In: who is in now, and whether they left an email (not the email). Owner only.</summary>
+/// <summary>Who's In: who is in now, and whether they left an email (not the email). Who gave no name is Someone, so the list adds up to the count. Owner only.</summary>
 public static class WhosIn
 {
     public static WhosInView Project(IReadOnlyList<object> history) =>
-        new(PeopleIn(history).Select(p => new WhoIsIn(p.Name, !string.IsNullOrEmpty(p.Email))).ToList());
+        new(PeopleIn(history).Select(p => new WhoIsIn(p.Name ?? "Someone", !string.IsNullOrEmpty(p.Email))).ToList());
 
     /// <summary>This view's fold: everyone who is in now, in the order they first joined, with their latest name and email.</summary>
     private static List<InterestShown> PeopleIn(IReadOnlyList<object> history)
@@ -30,6 +30,7 @@ public static class WhosIn
                     if (!latest.ContainsKey(s.PersonId)) order.Add(s.PersonId);
                     latest[s.PersonId] = s; isIn.Add(s.PersonId); break;
                 case InterestWithdrawn w: isIn.Remove(w.PersonId); break;
+                case NameAdded n when latest.TryGetValue(n.PersonId, out var s): latest[n.PersonId] = s with { Name = n.Name }; break;
             }
         return order.Where(isIn.Contains).Select(id => latest[id]).ToList();
     }

@@ -13,6 +13,11 @@ static class Ev
     public static InterestShown In(string id, string personId, string name, string? email = null, string on = Today) =>
         new(id, personId, Ids.PersonHandle(id, personId), name, email, on);
 
+    /// <summary>In with one tap: no name.</summary>
+    public static InterestShown Tapped(string id, string personId) => new(id, personId, Ids.PersonHandle(id, personId), null, null, Today);
+
+    public static NameAdded Named(string id, string personId, string name) => new(id, personId, Ids.PersonHandle(id, personId), name);
+
     public static InterestWithdrawn Out(string id, string personId, string on = Today) =>
         new(id, personId, Ids.PersonHandle(id, personId), on);
 

@@ -38,4 +38,22 @@ public class MyPlaceSpecs
         Chapter.Scenario("Closed: nothing to do")
             .Given(Started(), In("c1", "p1", "Ana"), Closed())
             .ThenView("My Place", h => MyPlace.Project(h, "p1", Today), new MyPlaceView("closed", null));
+
+    [Fact]
+    public void In_with_one_tap_no_name_yet() =>
+        Chapter.Scenario("In with one tap, no name yet")
+            .Given(Started(), Tapped("c1", "p1"))
+            .ThenView("My Place", h => MyPlace.Project(h, "p1", Today), new MyPlaceView("in", null));
+
+    [Fact]
+    public void In_by_the_name_you_added() =>
+        Chapter.Scenario("You're in, by the name you added")
+            .Given(Started(), Tapped("c1", "p1"), Named("c1", "p1", "Ann"))
+            .ThenView("My Place", h => MyPlace.Project(h, "p1", Today), new MyPlaceView("in", "Ann"));
+
+    [Fact]
+    public void Left_and_tapped_again_the_old_name_is_gone() =>
+        Chapter.Scenario("Left and tapped again: the old name is gone")
+            .Given(Started(), Tapped("c1", "p1"), Named("c1", "p1", "Ann"), Out("c1", "p1"), Tapped("c1", "p1"))
+            .ThenView("My Place", h => MyPlace.Project(h, "p1", Today), new MyPlaceView("in", null));
 }

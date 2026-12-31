@@ -65,4 +65,13 @@ public class PublicLogSpecs
         Chapter.Scenario("A check with no closing date leaves it out")
             .Given(Started with { ClosesOn = null })
             .ThenView("Public Log", h => PublicLog.Project(h)[0].ContainsKey("closesOn"), false);
+
+    [Fact]
+    public void An_added_name_never_shows() =>
+        Chapter.Scenario("An added name never shows, only that one was added")
+            .Given(Started, AnaIn with { Name = null }, new NameAdded("c1", "p1", Ana, "Ana Secretname"))
+            .ThenView("Public Log", h => PublicLog.Project(h).Skip(2), new object[]
+            {
+                new Dictionary<string, object?> { ["type"] = "NameAdded", ["checkId"] = "c1", ["person"] = Ana },
+            });
 }
