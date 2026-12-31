@@ -9,18 +9,17 @@ import { showCommitmentCard } from "./commitment-card.screen.js";
 import { Missing } from "./page.chrome.js";
 import { show, showError, root } from "./page.screen.js";
 
-/** Resolves to whether there was a check to show. */
-export async function showEmbed(checkId) {
+/** Resolves to whether there was a check to show. `open`: with the rest unfolded, as after pressing a button in it. */
+export async function showEmbed(checkId, open = false) {
   let count, place;
   try { [count, place] = await Promise.all([readPitchCount(checkId), readMyPlace(checkId)]); }
   catch (err) { show("embed", Missing(err), "calm"); return false; }
 
   if (place.status === "commitment") return showCommitmentCard(checkId);
 
-  const place$ = MyPlace(place, { join: OneTapButton(), addName: AddMyNameForm({ name: place.suggestedName }), takeMeOff: TakeMeOffButton() });
-  show("embed", PitchCount(count) + place$, "calm");
+  show("embed", MyPlace(place, { count: PitchCount(count, { small: true }), open, join: OneTapButton(), addName: AddMyNameForm({ name: place.suggestedName }), takeMeOff: TakeMeOffButton() }), "calm");
 
-  const again = { checkId, onDone: () => showEmbed(checkId), onError: showError };
+  const again = { checkId, onDone: () => showEmbed(checkId, true), onError: showError };
   wireOneTap(root(), again);
   wireAddMyName(root(), again);
   wireChangeMyMind(root(), again);

@@ -2,8 +2,10 @@
 // the name to prefill. Nothing about the checks themselves.
 import { newId } from "./api.js";
 
-const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+// A browser can refuse storage to a card on someone else's site: then it is remembered until the page closes.
+const memory = new Map();
+const get = (k) => { try { return localStorage.getItem(k) ?? memory.get(k) ?? null; } catch { return memory.get(k) ?? null; } };
+const set = (k, v) => { try { localStorage.setItem(k, v); } catch { memory.set(k, v); } };
 
 /** This device's id; made once. */
 export function personId() {

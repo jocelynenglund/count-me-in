@@ -33,6 +33,10 @@ export const topBar = (left, right = "") =>
 export const meter = ({ count, goal, meterBoxes, meterOn }) =>
   `<div class="meter" style="--n:${meterBoxes}" role="img" aria-label="${count} of ${goal}">${"<b class=on></b>".repeat(meterOn)}${"<b></b>".repeat(meterBoxes - meterOn)}</div>`;
 
+/** One square per person up to the goal, for a small space. A big goal falls back to the boxes meter. */
+export const squares = (v) => v.goal > 60 ? meter(v)
+  : `<div class="squares" role="img" aria-label="${v.count} of ${v.goal}">${"<b class=on></b>".repeat(v.count)}${"<b></b>".repeat(Math.max(0, v.goal - v.count))}</div>`;
+
 /** One button per look; the pressed one is the pitch's look. Shared by the start page's and the owner page's picker. */
 export const lookButtons = (choices) => choices
   .map((c) => `<button type="button" class="look" data-theme="${esc(c.theme)}" aria-pressed="${c.picked}">${esc(c.label)}</button>`).join("");

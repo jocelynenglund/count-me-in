@@ -43,8 +43,18 @@ test("the height is only told once there is a check to show", () => {
   assert.match(web("embed.mjs"), /if \(await showEmbed\([^;]*\) tellHeight\(/);
 });
 
-test("only itsybit.se pages may frame the check; nobody may frame the other pages", () => {
+test("any page may frame the check; nobody may frame the other pages", () => {
   const [site, embed] = web("web.config").split('<location path="embed.html">');
   assert.match(site, /name="Content-Security-Policy" value="frame-ancestors 'none'"/);
-  assert.match(embed, /<remove name="Content-Security-Policy" \/>\s*<add name="Content-Security-Policy" value="frame-ancestors https:\/\/itsybit\.se https:\/\/\*\.itsybit\.se" \/>/);
+  assert.match(embed, /<remove name="Content-Security-Policy" \/>\s*<add name="Content-Security-Policy" value="frame-ancestors \*" \/>/);
+});
+
+test("widget.js sizes the frame that told its height, and listens to nobody else", () => {
+  let hear; const mine = { contentWindow: {}, style: {} }, other = { contentWindow: {}, style: {} };
+  new Function("document", "addEventListener", web("widget.js"))(
+    { currentScript: { src: "https://countmein.itsybit.se/widget.js" }, querySelectorAll: () => [other, mine] }, (_, fn) => { hear = fn; });
+  hear({ origin: "https://evil.example", source: mine.contentWindow, data: { type: "countmein:height", height: 9 } });
+  assert.equal(mine.style.height, undefined);
+  hear({ origin: "https://countmein.itsybit.se", source: mine.contentWindow, data: { type: "countmein:height", height: 240 } });
+  assert.deepEqual([mine.style.height, other.style.height], ["240px", undefined]);
 });
