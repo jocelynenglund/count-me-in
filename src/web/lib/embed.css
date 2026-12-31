@@ -16,16 +16,23 @@ body[data-theme="calm"] { background: transparent; }
 
 /* Folded: the squares and one line. Everything else opens on a press. */
 #app:has(.fold) { padding: 16px; }
-.squares { display: flex; flex-wrap: wrap; gap: 4px; }
-.squares b { width: 18px; height: 18px; border-radius: 4px; box-sizing: border-box; border: 1.5px solid #8fa0a1; }
-.squares b.on { background: #3f8fd9; border-color: #3f8fd9; }
 .fold .count { display: grid; gap: 12px; }
 .fold .count > span { color: #566769; }
-.fold > summary { list-style: none; text-decoration: none; font-weight: 400; padding: 0; margin: 0; position: relative; }
+.fold .count > span b { font-weight: inherit; }
+.fold:not([open]) > summary .legend { display: none; }
+.fold > summary { list-style: none; text-decoration: none; font-weight: 400; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.fold > summary .count { display: contents; }
+.fold > summary .squares, .fold > summary .bar, .fold > summary .legend { width: 100%; }
+.fold > summary .legend { order: 3; }
 .fold > summary::-webkit-details-marker { display: none; }
-.fold .state { position: absolute; right: 0; bottom: 0; font-weight: 600; color: #17695a; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fold .state { margin-left: auto; font-weight: 600; color: #17695a; overflow-wrap: anywhere; }
 .fold .state::after { content: " \25BE" / ""; }
 .fold[open] .state::after { content: " \25B4" / ""; }
 .fold > summary:focus-visible { outline: 3px solid #17695a; outline-offset: 6px; border-radius: 4px; }
 .fold .more { display: grid; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #dde4e4; }
 .fold .stack { margin-top: 14px; }
+.fold .ask { margin-top: 14px; }
+.fold > .link { margin-top: 12px; }
+.fold > .btn { width: 100%; margin-top: 14px; }
+.fold[open] > summary { margin-bottom: 0; }
+.fold .more .c:empty { display: none; }

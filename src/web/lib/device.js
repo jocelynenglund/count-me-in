@@ -20,6 +20,9 @@ export function adoptHandover() {
   if (p && /^[a-z0-9]{8,64}$/.test(p) && !get("cmi_person")) set("cmi_person", p);
 }
 
+/** The check's own page in a new tab, as the same person: on someone else's site a browser may give the card a memory of its own. */
+export const openFullPage = (checkId, hash) => window.open(new URL(`./?c=${encodeURIComponent(checkId)}#${hash}&p=${personId()}`, location.href).href, "_blank", "noopener");
+
 const onIPhone = () => /iPhone|iPad|iPod/.test(navigator.userAgent ?? "");
 
 /**

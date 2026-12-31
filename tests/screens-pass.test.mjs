@@ -103,7 +103,7 @@ const ownerViews = (over = {}) => ({
   "close-state": { status: "open" }, "look-choices": looks("calm"), ...over,
 });
 const commitmentViews = (mine, progress$ = "none", reminders = { status: "none" }, over = {}) => ({ "pitch-card": card({ kind: "commitment", ...over }), "pitch-look": { theme: "christmas" },
-  "commitment-count": { committed: 1, interested: 2, goal: 27, meterBoxes: 10, meterOn: 1 }, "progress-together": { onTrack: 1, completed: 0 }, "my-commitment": mine, "my-progress": { progress: progress$ }, "my-reminders": reminders });
+  "commitment-meter": { goal: 27, committed: 1, onTrack: 1, completed: 0, interested: 2 }, "my-commitment": mine, "my-progress": { progress: progress$ }, "my-reminders": reminders });
 const STATES = [
   { screen: "start", name: "no checks yet", views: { "start-form": { earliestClosingDate: "2026-11-09", defaultGoal: 10 }, "look-choices": looks("calm") } },
   { screen: "start", name: "some checks", owner: "K1", views: { "start-form": { earliestClosingDate: "2026-11-09", defaultGoal: 10 }, "look-choices": looks("calm"),

@@ -81,11 +81,10 @@ public class CountMeInModule : IModule
         DropMyCommitmentEndpoint.Map(group);
         TurnIntoACommitmentEndpoint.Map(group);
         MyCommitment.Map(group);
-        CommitmentCount.Map(group);
         MarkOnTrackEndpoint.Map(group);
         MarkCompletedEndpoint.Map(group);
         MyProgress.Map(group);
-        ProgressTogether.Map(group);
+        CommitmentMeter.Map(group);
         WhoHasCommitted.Map(group);
         ChooseRemindersEndpoint.Map(group);
         StopRemindersEndpoint.Map(group);
