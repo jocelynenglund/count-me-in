@@ -8,30 +8,35 @@ using Microsoft.AspNetCore.Routing;
 
 namespace CountMeIn.Features.HowItsGoing;
 
-public sealed record ProgressTogetherView(int OnTrack, int Completed);
+/// <summary>Committed is everyone; OnTrack and Completed are parts of it. Interested are the ones who haven't committed.</summary>
+public sealed record CommitmentMeterView(int Goal, int Committed, int OnTrack, int Completed, int Interested);
 
-/// <summary>Progress together: totals for everyone. The quiet ones aren't mentioned, and nobody is named.</summary>
-public static class ProgressTogether
+/// <summary>Commitment meter: how far everyone has come together. Totals for everyone; nobody is named and the quiet ones aren't counted out.</summary>
+public static class CommitmentMeter
 {
-    public static ProgressTogetherView Project(IReadOnlyList<object> history, string today)
+    public static CommitmentMeterView Project(IReadOnlyList<object> history, string today)
     {
+        var goal = 0; var interested = new HashSet<string>();
         var people = new Dictionary<string, (bool Completed, string? OnTrackOn)>();
         foreach (var e in history)
             switch (e)
             {
-                case Committed c: people[c.PersonId] = (false, null); break;
-                case CommitmentDropped d: people.Remove(d.PersonId); break;
+                case CheckStarted s: goal = s.Goal; break;
+                case InterestShown s: interested.Add(s.PersonId); break;
+                case InterestWithdrawn w: interested.Remove(w.PersonId); break;
+                case Committed c: people[c.PersonId] = (false, null); interested.Remove(c.PersonId); break;
+                case CommitmentDropped d: people.Remove(d.PersonId); interested.Remove(d.PersonId); break;
                 case MarkedOnTrack t when people.ContainsKey(t.PersonId): people[t.PersonId] = (false, t.On); break;
                 case MarkedCompleted m when people.ContainsKey(m.PersonId): people[m.PersonId] = (true, null); break;
             }
-        return new(people.Values.Count(p => !p.Completed && StillCounts(p.OnTrackOn, today)), people.Values.Count(p => p.Completed));
+        return new(goal, people.Count, people.Values.Count(p => !p.Completed && StillCounts(p.OnTrackOn, today)), people.Values.Count(p => p.Completed), interested.Count);
     }
 
     /// <summary>On track counts for 7 days, the day itself included. After that they are quiet, never behind.</summary>
     private static bool StillCounts(string? on, string today) =>
         on is not null && DateOnly.ParseExact(on, "yyyy-MM-dd").AddDays(7) > DateOnly.ParseExact(today, "yyyy-MM-dd");
 
-    public static void Map(RouteGroupBuilder g) => g.MapGet("/checks/{checkId}/views/progress-together", Handle);
+    public static void Map(RouteGroupBuilder g) => g.MapGet("/checks/{checkId}/views/commitment-meter", Handle);
 
     private static async Task<IResult> Handle(string checkId, HttpRequest http, IEventStore store)
     {

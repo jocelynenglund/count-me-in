@@ -20,7 +20,7 @@ export function showError(msg, part) {
 
 /** Arriving at a part of the page (#remind, from the card): open it and bring it into view. */
 export function openLinkedPart() {
-  if (location.hash !== "#remind") return;
+  if (!new URLSearchParams(location.hash.slice(1)).has("remind")) return;
   const part = app().querySelector("#remind");
   if (!part) return;
   part.setAttribute("open", "");

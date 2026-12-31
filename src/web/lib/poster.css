@@ -148,3 +148,19 @@ body[data-theme="christmas"] .in:focus { outline-color: var(--acid); }
 details > summary { cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
 details[open] > summary { margin-bottom: 12px; }
 a.link { display: inline-block; }
+
+/* One square per person. Green completed, purple on track, blue in or committed; far enough apart for colour-blind eyes. */
+.squares { display: flex; flex-wrap: wrap; gap: 4px; }
+.squares b { width: 18px; height: 18px; border-radius: 4px; box-sizing: border-box; border: 1.5px solid #8fa0a1; }
+.bar { display: flex; gap: 2px; height: 18px; }
+.bar b { border-radius: 4px; background: #dde4e4; }
+.squares b.on, .squares b.said, .bar b.said { background: #3f8fd9; border-color: #3f8fd9; }
+.squares b.track, .bar b.track, .legend i.track { background: #6b3fa8; border-color: #6b3fa8; }
+.squares b.done, .bar b.done, .legend i.done { background: #2e8f63; border-color: #2e8f63; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.place .squares, .page .squares { gap: 6px; }
+.page .squares b { width: 26px; height: 26px; border-radius: 6px; }
+.page .count { display: grid; gap: 12px; }
+.page .count > span { font-size: 20px; }
+.page .count > span b { font-size: 36px; }

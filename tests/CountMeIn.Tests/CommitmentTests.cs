@@ -43,12 +43,12 @@ public class CommitmentTests
         await Ok(api.Post("checks/run/on-track", new { personId = "p1" }));
         await Ok(api.Post("checks/run/on-track", new { personId = "p1" })); // twice is fine
         (await View(api, "my-commitment")).GetProperty("name").GetString().ShouldBe("Ann Secretname");
-        (await View(api, "progress-together")).GetProperty("onTrack").GetInt32().ShouldBe(1);
+        (await View(api, "commitment-meter")).GetProperty("onTrack").GetInt32().ShouldBe(1);
         await Ok(api.Post("checks/run/completed", new { personId = "p1" }));
         (await View(api, "my-progress")).GetProperty("progress").GetString().ShouldBe("completed");
         (await View(api, "who-has-committed", key: key)).GetProperty("people")[0].GetProperty("name").GetString().ShouldBe("Ann Secretname");
         (await api.Get("checks/run/views/who-has-committed")).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
-        foreach (var open in new[] { "events", "views/commitment-count", "views/progress-together", "views/pitch-card" })
+        foreach (var open in new[] { "events", "views/commitment-meter", "views/pitch-card" })
         {
             var text = await (await api.Get($"checks/run/{open}")).Content.ReadAsStringAsync();
             text.ShouldNotContain("Secretname"); text.ShouldNotContain("\"p1\"");
@@ -66,7 +66,7 @@ public class CommitmentTests
         (await api.Post("checks/demo/commit", new { personId = "p1" })).StatusCode.ShouldBe(HttpStatusCode.Conflict);
         (await api.Post("checks/demo/commitment", null, "wrong")).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         await Ok(api.Post("checks/demo/commitment", null, key));
-        var count = await View(api, "commitment-count", "demo");
+        var count = await View(api, "commitment-meter", "demo");
         (count.GetProperty("committed").GetInt32(), count.GetProperty("interested").GetInt32()).ShouldBe((0, 1));
         (await View(api, "my-commitment", "demo")).GetProperty("status").GetString().ShouldBe("interested");
         (await api.Post("checks/demo/interest", new { personId = "p2", name = "Bo" })).StatusCode.ShouldBe(HttpStatusCode.Conflict);
