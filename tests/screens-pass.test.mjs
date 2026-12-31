@@ -88,7 +88,7 @@ globalThis.fetch = async (url, { method = "GET" } = {}) => {
 
 // ---- the states -------------------------------------------------------------------------------------------
 // Each screen module names itself: export const screen = "<Name>".
-const modules = Object.fromEntries(await Promise.all(["start", "pitch", "owner"].map(async (k) => [k, await import(join(web, `screens/${k}.screen.js`))])));
+const modules = Object.fromEntries(await Promise.all(["start", "pitch", "owner", "embed"].map(async (k) => [k, await import(join(web, `screens/${k}.screen.js`))])));
 const SCREENS = Object.fromEntries(Object.entries(modules).map(([k, m]) => [k, m.screen]));
 const looks = (pressed) => ({ choices: [{ theme: "classic", label: "Classic", picked: pressed === "classic" }, { theme: "christmas", label: "Christmas", picked: pressed === "christmas" }] });
 const card = (over) => ({ title: "Board-game club", pitch: "Saturdays at the library", status: "open", closedByDate: false, ...over });
@@ -110,6 +110,9 @@ const STATES = [
   { screen: "pitch", name: "reached", views: pitchViews(card({ status: "reached" }), { status: "in" }, { count: 10, meterOn: 10 }) },
   { screen: "pitch", name: "closed by the owner", views: pitchViews(card({ status: "closed" }), { status: "closed" }, { open: false }) },
   { screen: "pitch", name: "closed by its date", views: pitchViews(card({ status: "closed", closesOn: "2026-11-05", closedByDate: true }), { status: "closed" }, { open: false }) },
+  { screen: "embed", name: "open, can join", views: { "pitch-count": count(), "my-place": { status: "can-join" } } },
+  { screen: "embed", name: "open, in", views: { "pitch-count": count({ count: 4, meterOn: 4 }), "my-place": { status: "in", name: "Ann" } } },
+  { screen: "embed", name: "closed", views: { "pitch-count": count({ open: false }), "my-place": { status: "closed" } } },
   { screen: "owner", name: "open", owner: "K1", views: ownerViews() },
   { screen: "owner", name: "reached", owner: "K1", views: ownerViews({ "owner-progress": progress({ count: 10, toGo: 0, status: "reached", meterOn: 10 }) }) },
   { screen: "owner", name: "closed by the owner", owner: "K1", views: ownerViews({ "close-state": { status: "closed-by-owner" }, "closing-date": { canChange: false, earliest: "2026-11-09" }, "owner-progress": progress({ status: "closed" }) }) },
@@ -120,7 +123,7 @@ const STATES = [
 
 const seenOn = Object.fromEntries(Object.values(SCREENS).filter(Boolean).map((s) => [s, []]));
 const errors = [];
-const fns = { start: () => modules.start.showStart(), pitch: () => modules.pitch.showPitch("a1"), owner: () => modules.owner.showOwner("a1") };
+const fns = { start: () => modules.start.showStart(), pitch: () => modules.pitch.showPitch("a1"), owner: () => modules.owner.showOwner("a1"), embed: () => modules.embed.showEmbed("a1") };
 
 for (const st of STATES) {
   const screen = SCREENS[st.screen];

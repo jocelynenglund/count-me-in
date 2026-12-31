@@ -1,0 +1,13 @@
+/* The embedded check: the calm look on a white card, so it sits on a light or a dark page.
+   Loaded after calm.css, only by embed.html. */
+html, body { min-height: 0; }
+body[data-theme="calm"] { background: transparent; }
+#app { background: #fff; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+#app .num { font-size: 44px; }
+#app .top { display: none; } #app .body { padding: 0; }
+/* The device's own font: a frame on someone's page shouldn't make their visitors fetch fonts from Google. */
+#app, #app * { font-family: system-ui, sans-serif; }
+/* Nothing around the frame says it worked, so this does. */
+#app .you { background: #dff0e6; border-radius: 8px; padding: 14px 16px; }
+#app .you .mid { font-size: 22px; color: #115447; }
+#app .you .mid::before { content: "\2713" / ""; margin-right: 10px; }
