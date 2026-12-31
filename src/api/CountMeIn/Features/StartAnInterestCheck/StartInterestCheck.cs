@@ -36,7 +36,7 @@ public static class StartInterestCheckSlice
                 return Decision.Invalid("The closing date has already passed");
         }
 
-        if (history.OfType<InterestCheckStarted>().Any()) return Decision.Conflict("This interest check already exists");
+        if (history.OfType<CheckStarted>().Any()) return Decision.Conflict("This interest check already exists");
 
         return Decision.Accept(new InterestCheckStarted(cmd.CheckId!, title, pitch, goal, closesOn, Ids.Sha256Hex(cmd.OwnerKey)));
     }

@@ -16,11 +16,13 @@ public static class SignupsPerDay
 {
     public static SignupsPerDayView Project(IReadOnlyList<object> history, string today)
     {
-        var shown = history.OfType<InterestShown>().ToList();  // every sign-up counts on its day, even if the person left since
+        // Every sign-up counts on its day, even if the person left since. A commitment counts who committed.
+        var shown = history.Any(e => e is CommitmentStarted or TurnedIntoACommitment)
+            ? history.OfType<Committed>().Select(c => c.On).ToList() : history.OfType<InterestShown>().Select(s => s.On).ToList();
         if (shown.Count == 0) return new([]);
         var end = DateTime.ParseExact(today, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var days = Enumerable.Range(0, 7).Select(i => end.AddDays(i - 6).ToString("yyyy-MM-dd"))
-            .Select(d => new SignupDay(d, shown.Count(s => s.On == d))).ToList();
+            .Select(d => new SignupDay(d, shown.Count(on => on == d))).ToList();
         return new(days);
     }
 
@@ -32,7 +34,7 @@ public static class SignupsPerDay
         var events = await CheckStore.Read(store, checkId);
         if (events.Count == 0) return Results.NotFound(new { error = "No such interest check" });
         var history = CheckStore.Unwrap(events);
-        var owner = history.OfType<InterestCheckStarted>().FirstOrDefault()?.OwnerKeyHash;
+        var owner = history.OfType<CheckStarted>().FirstOrDefault()?.OwnerKeyHash;
         if (!Ids.OwnerKeyMatches(http.Headers[Ids.OwnerKeyHeader].ToString(), owner))
             return Results.Json(new { error = "Only the owner can see this" }, statusCode: 403);
         return Results.Ok(Project(history, Ids.Today()));

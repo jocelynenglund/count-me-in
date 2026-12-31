@@ -20,7 +20,7 @@ public sealed class TestApi : IAsyncDisposable
 
     private TestApi(WebApplication app, FolderEventStore store, HttpClient http) { _app = app; Store = store; Http = http; }
 
-    public static async Task<TestApi> Start(WriteLimits? limits = null)
+    public static async Task<TestApi> Start(WriteLimits? limits = null, IPushSender? sender = null)
     {
         var data = Directory.CreateTempSubdirectory("countmein-store-");
         var builder = WebApplication.CreateBuilder();
@@ -29,6 +29,8 @@ public sealed class TestApi : IAsyncDisposable
         var store = new FolderEventStore(data.FullName);
         builder.Services.AddSingleton<IEventStore>(store);
         builder.Services.AddSingleton<ILockingEventStore>(store);
+        builder.Configuration["CountMeIn:DataPath"] = data.FullName; // the notification key and addresses
+        if (sender is not null) builder.Services.AddSingleton(sender);
         if (limits is not null) builder.Services.AddSingleton(limits);
         var module = new CountMeInModule();
         module.ConfigureServices(builder.Services, builder.Configuration);
@@ -42,6 +44,11 @@ public sealed class TestApi : IAsyncDisposable
     }
 
     private DirectoryInfo? _storeDir;
+
+    public T Service<T>() where T : notnull => _app.Services.GetRequiredService<T>();
+
+    public string[] AddressFiles => Directory.Exists(AddressDir) ? Directory.GetFiles(AddressDir) : [];
+    private string AddressDir => Path.Combine(_storeDir!.FullName, CountMeInModule.Module, "private", "addresses");
 
     public async ValueTask DisposeAsync()
     {

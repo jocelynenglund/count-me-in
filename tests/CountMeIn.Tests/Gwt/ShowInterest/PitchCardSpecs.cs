@@ -38,4 +38,10 @@ public class PitchCardSpecs
         Chapter.Scenario("The newest closing date counts")
             .Given(Started(closesOn: "2026-11-08"), Moved("c1", "2026-12-05"))
             .ThenView("Pitch Card", h => PitchCard.Project(h, Today), new PitchCardView("Board games", "Fridays", "open", "2026-12-05", false));
+
+    [Fact]
+    public void A_commitment_is_reached_by_those_who_committed() =>
+        Chapter.Scenario("A commitment is reached by those who committed")
+            .Given(Commitments.Run with { Goal = 1 }, Commitments.Commits("p1", "run"))
+            .ThenView("Pitch Card", h => PitchCard.Project(h, "2027-01-10"), new PitchCardView("Run 5 km before summer", "", "reached", null, false, "commitment"));
 }

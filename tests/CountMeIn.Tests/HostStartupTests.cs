@@ -33,7 +33,7 @@ public class HostStartupTests
 
             // Building the endpoints is where the host would throw at startup.
             var endpoints = ((IEndpointRouteBuilder)app).DataSources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>().ToList();
-            endpoints.Count.ShouldBe(25); // eleven commands, reads and Version, plus 14 view endpoints
+            endpoints.Count.ShouldBe(40); // nineteen commands, reads, the push key and Version, plus 20 view endpoints
             endpoints.ShouldAllBe(e => e.RoutePattern.RawText!.StartsWith(CountMeInModule.Prefix));
 
             // With GWT_EXPORT, also leave the module's route list beside the specs: the web's screens pass checks

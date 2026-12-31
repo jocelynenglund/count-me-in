@@ -30,6 +30,7 @@ public static class ReachablePeople
                     if (!latest.ContainsKey(s.PersonId)) order.Add(s.PersonId);
                     latest[s.PersonId] = s; isIn.Add(s.PersonId); break;
                 case InterestWithdrawn w: isIn.Remove(w.PersonId); break;
+                case CommitmentDropped d: isIn.Remove(d.PersonId); break;
                 case NameAdded n when latest.TryGetValue(n.PersonId, out var s): latest[n.PersonId] = s with { Name = n.Name }; break;
             }
         return order.Where(isIn.Contains).Select(id => latest[id]).ToList();
@@ -43,7 +44,7 @@ public static class ReachablePeople
         var events = await CheckStore.Read(store, checkId);
         if (events.Count == 0) return Results.NotFound(new { error = "No such interest check" });
         var history = CheckStore.Unwrap(events);
-        var owner = history.OfType<InterestCheckStarted>().FirstOrDefault()?.OwnerKeyHash;
+        var owner = history.OfType<CheckStarted>().FirstOrDefault()?.OwnerKeyHash;
         if (!Ids.OwnerKeyMatches(http.Headers[Ids.OwnerKeyHeader].ToString(), owner))
             return Results.Json(new { error = "Only the owner can see this" }, statusCode: 403);
         return Results.Ok(Project(history));

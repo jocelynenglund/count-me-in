@@ -68,4 +68,10 @@ public class OwnerLogSpecs
         Chapter.Scenario("No key sees nothing")
             .Given(Started, AnaIn)
             .ThenView("Owner Log", h => OwnerLog.Project(h, ""), null);
+
+    [Fact]
+    public void When_someone_wants_reminding_is_not_the_owners() =>
+        Chapter.Scenario("When someone wants reminding is not the owner's")
+            .Given(Started, new RemindersChosen("c1", "p1", "every day", null, "08:00", "Europe/Stockholm"))
+            .ThenView("Owner Log", h => string.Join(",", OwnerLog.Project(h, "k1")![1].Keys), "type,checkId");
 }

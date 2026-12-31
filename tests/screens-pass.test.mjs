@@ -64,7 +64,8 @@ globalThis.document = { body: { dataset: {} }, getElementById: () => app };
 globalThis.FormData = class { constructor(form) { this.form = form; } get(name) { return this.form.querySelector(`[name="${name}"]`)?.value ?? null; } };
 globalThis.confirm = () => true;
 globalThis.prompt = () => null;
-Object.defineProperty(globalThis, "navigator", { configurable: true, value: { clipboard: { writeText: async () => {} } } });
+Object.defineProperty(globalThis, "navigator", { configurable: true, value: { clipboard: { writeText: async () => {} }, serviceWorker: { ready: Promise.resolve(), register: async () => ({ pushManager: { subscribe: async () => ({ toJSON: () => ({ endpoint: "https://fcm.googleapis.com/x", keys: {} }) }) } }) } } });
+globalThis.PushManager = class {}; globalThis.Notification = { requestPermission: async () => "granted" };
 globalThis.location = { hostname: "test.invalid", href: "https://test.invalid/", search: "", hash: "" };
 
 // ---- the recording fetch ----------------------------------------------------------------------------------
@@ -81,14 +82,14 @@ globalThis.fetch = async (url, { method = "GET" } = {}) => {
   const isView = route.includes("/views/");
   observed.push({ screen: current.screen, method, route, slice, how: isView ? "draws" : "taps", control: isView ? undefined : current.control });
   const tail = route.replace(/^.*\/views\//, "");
-  const body = isView ? views[tail] : route === "/checks" ? { ownerKey: "k1" } : null;
+  const body = isView ? views[tail] : route === "/checks" || route === "/commitments" ? { ownerKey: "k1" } : route === "/push-key" ? { publicKey: "QUJD" } : null;
   if (isView && body === undefined) return { ok: false, status: 404, text: async () => JSON.stringify({ error: "no such view in this state" }) };
   return { ok: true, status: 200, text: async () => (body ? JSON.stringify(body) : "") };
 };
 
 // ---- the states -------------------------------------------------------------------------------------------
 // Each screen module names itself: export const screen = "<Name>".
-const modules = Object.fromEntries(await Promise.all(["start", "pitch", "owner", "embed"].map(async (k) => [k, await import(join(web, `screens/${k}.screen.js`))])));
+const modules = Object.fromEntries(await Promise.all(["start", "pitch", "owner", "embed", "commitment", "commitment-card"].map(async (k) => [k, await import(join(web, `screens/${k}.screen.js`))])));
 const SCREENS = Object.fromEntries(Object.entries(modules).map(([k, m]) => [k, m.screen]));
 const looks = (pressed) => ({ choices: [{ theme: "calm", label: "Calm", picked: pressed === "calm" }, { theme: "classic", label: "Poster", picked: pressed === "classic" }, { theme: "christmas", label: "Christmas", picked: pressed === "christmas" }] });
 const card = (over) => ({ title: "Board-game club", pitch: "Saturdays at the library", status: "open", closedByDate: false, ...over });
@@ -97,10 +98,12 @@ const progress = (over) => ({ title: "Board-game club", count: 3, goal: 10, toGo
 const days = [0, 0, 1, 0, 2, 0, 4].map((n, i) => ({ day: `2026-11-0${i + 1}`, in: n }));
 const pitchViews = (card$, place, over = {}) => ({ "pitch-card": card$, "pitch-count": count(over), "my-place": place, "pitch-look": { theme: "christmas" } });
 const ownerViews = (over = {}) => ({
-  "owner-progress": progress(), "signups-per-day": { days }, "whos-in": { people: [{ name: "Ann", leftEmail: true }, { name: "Bo", leftEmail: false }] },
+  "owner-progress": progress(), "signups-per-day": { days }, "who-has-committed": { commitment: false, people: [] }, "whos-in": { people: [{ name: "Ann", leftEmail: true }, { name: "Bo", leftEmail: false }] },
   "reachable-people": { people: [{ name: "Ann", email: "ann@example.com" }] }, "closing-date": { closesOn: "2026-11-12", canChange: true, earliest: "2026-11-09" },
   "close-state": { status: "open" }, "look-choices": looks("calm"), ...over,
 });
+const commitmentViews = (mine, progress$ = "none", reminders = { status: "none" }, over = {}) => ({ "pitch-card": card({ kind: "commitment", ...over }), "pitch-look": { theme: "christmas" },
+  "commitment-count": { committed: 1, interested: 2, goal: 27, meterBoxes: 10, meterOn: 1 }, "progress-together": { onTrack: 1, completed: 0 }, "my-commitment": mine, "my-progress": { progress: progress$ }, "my-reminders": reminders });
 const STATES = [
   { screen: "start", name: "no checks yet", views: { "start-form": { earliestClosingDate: "2026-11-09", defaultGoal: 10 }, "look-choices": looks("calm") } },
   { screen: "start", name: "some checks", owner: "K1", views: { "start-form": { earliestClosingDate: "2026-11-09", defaultGoal: 10 }, "look-choices": looks("calm"),
@@ -114,6 +117,17 @@ const STATES = [
   { screen: "embed", name: "open, in with one tap", views: { "pitch-count": count({ count: 4, meterOn: 4 }), "my-place": { status: "in" } } },
   { screen: "embed", name: "open, in", views: { "pitch-count": count({ count: 4, meterOn: 4 }), "my-place": { status: "in", name: "Ann" } } },
   { screen: "embed", name: "closed", views: { "pitch-count": count({ open: false }), "my-place": { status: "closed" } } },
+  { screen: "commitment", name: "new here", views: commitmentViews({ status: "open" }) },
+  { screen: "commitment", name: "interested before", views: commitmentViews({ status: "interested" }) },
+  { screen: "commitment", name: "committed, quiet", views: commitmentViews({ status: "committed" }, "quiet", { status: "off" }) },
+  { screen: "commitment", name: "on track, with reminders", views: commitmentViews({ status: "committed", name: "Ann" }, "on track", { status: "on", howOften: "every week", day: "Sunday", time: "19:00" }) },
+  { screen: "commitment", name: "completed", views: commitmentViews({ status: "committed", name: "Ann" }, "completed", undefined, { status: "reached" }) },
+  { screen: "commitment", name: "closed", views: commitmentViews({ status: "closed" }, "none", undefined, { status: "closed" }) },
+  { screen: "commitment-card", name: "new here", views: commitmentViews({ status: "open" }) },
+  { screen: "commitment-card", name: "interested before", views: commitmentViews({ status: "interested" }) },
+  { screen: "commitment-card", name: "committed", views: commitmentViews({ status: "committed" }, "quiet") },
+  { screen: "commitment-card", name: "completed", views: commitmentViews({ status: "committed", name: "Ann" }, "completed") },
+  { screen: "owner", name: "a commitment", owner: "K1", views: ownerViews({ "who-has-committed": { commitment: true, people: [{ name: "Ann", progress: "on track" }] }, "whos-in": { commitment: true, people: [{ name: "Bo", leftEmail: false }] } }) },
   { screen: "owner", name: "open", owner: "K1", views: ownerViews() },
   { screen: "owner", name: "reached", owner: "K1", views: ownerViews({ "owner-progress": progress({ count: 10, toGo: 0, status: "reached", meterOn: 10 }) }) },
   { screen: "owner", name: "closed by the owner", owner: "K1", views: ownerViews({ "close-state": { status: "closed-by-owner" }, "closing-date": { canChange: false, earliest: "2026-11-09" }, "owner-progress": progress({ status: "closed" }) }) },
@@ -124,7 +138,8 @@ const STATES = [
 
 const seenOn = Object.fromEntries(Object.values(SCREENS).filter(Boolean).map((s) => [s, []]));
 const errors = [];
-const fns = { start: () => modules.start.showStart(), pitch: () => modules.pitch.showPitch("a1"), owner: () => modules.owner.showOwner("a1"), embed: () => modules.embed.showEmbed("a1") };
+const fns = { start: () => modules.start.showStart(), pitch: () => modules.pitch.showPitch("a1"), owner: () => modules.owner.showOwner("a1"), embed: () => modules.embed.showEmbed("a1"),
+  commitment: () => modules.commitment.showCommitment("a1"), "commitment-card": () => modules["commitment-card"].showCommitmentCard("a1") };
 
 for (const st of STATES) {
   const screen = SCREENS[st.screen];

@@ -56,4 +56,10 @@ public class MyPlaceSpecs
         Chapter.Scenario("Left and tapped again: the old name is gone")
             .Given(Started(), Tapped("c1", "p1"), Named("c1", "p1", "Ann"), Out("c1", "p1"), Tapped("c1", "p1"))
             .ThenView("My Place", h => MyPlace.Project(h, "p1", Today), new MyPlaceView("in", null));
+
+    [Fact]
+    public void A_commitment_is_not_an_interest_check() =>
+        Chapter.Scenario("A commitment is not an interest check")
+            .Given(Commitments.Run)
+            .ThenView("My Place", h => MyPlace.Project(h, "p1", Today), new MyPlaceView("commitment", null));
 }

@@ -30,6 +30,8 @@
          that far, but keeping this in step is still on you. -->
     <PackageReference Include="ItsyBIT.EventStore.Core" Version="0.9.0" />
     <PackageReference Include="ItsyBIT.Decisions" Version="0.6.0" />
+    <!-- Browser notifications: the same version the other modules on the host use. -->
+    <PackageReference Include="Lib.Net.Http.WebPush" Version="3.3.1" />
   </ItemGroup>
 
   <ItemGroup>

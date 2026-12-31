@@ -63,3 +63,6 @@ body[data-theme="calm"][data-screen="closed"] { --bg: #e8ebec; --logo-cut: #e8eb
 [data-theme="calm"] .minerow:hover { border-color: var(--field-edge); }
 [data-theme="calm"] .minerow b { font: 500 16px/1.3 'IBM Plex Sans', system-ui, sans-serif; text-transform: none; }
 [data-theme="calm"] .minerow span { font-weight: 400; font-size: 15px; color: var(--quiet); }
+
+[data-theme="calm"] .hint { color: var(--quiet); font-size: 15px; }
+[data-theme="calm"] .done { color: var(--mark); font-weight: 600; }

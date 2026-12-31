@@ -50,4 +50,11 @@ public class CountMeInWithOneTapSpecs
             .Given()
             .When("Count Me In With One Tap", new CountMeInWithOneTap("c1", "p1", Today), CountMeInWithOneTapSlice.Decide)
             .ThenNothing("No such interest check", nameof(ErrorKind.NotFound));
+
+    [Fact]
+    public void It_became_a_commitment_while_the_page_was_open() =>
+        Chapter.Scenario("It became a commitment while the page was open")
+            .Given(Started(), new TurnedIntoACommitment("c1", Today))
+            .When("Count Me In With One Tap", new CountMeInWithOneTap("c1", "p1", Today), CountMeInWithOneTapSlice.Decide)
+            .ThenNothing("This is a commitment now. Open the page again to commit.", nameof(ErrorKind.Conflict));
 }

@@ -15,7 +15,7 @@ public static class PitchLook
 {
     public static PitchLookView Project(IReadOnlyList<object> history)
     {
-        var checkId = history.OfType<InterestCheckStarted>().First().CheckId;
+        var checkId = history.OfType<CheckStarted>().First().CheckId;
         var theme = history.OfType<ThemeChosen>().LastOrDefault()?.Theme ?? Themes.Default;
         return new(checkId, theme);
     }

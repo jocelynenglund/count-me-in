@@ -17,6 +17,12 @@ public static class PublicLog
         [nameof(InterestCheckStarted)] = ["checkId", "title", "pitch", "goal", "closesOn"],
         [nameof(InterestShown)] = ["checkId", "person", "on"],
         [nameof(InterestWithdrawn)] = ["checkId", "person", "on"],
+        [nameof(CommitmentStarted)] = ["checkId", "title", "pitch", "goal", "closesOn"],
+        [nameof(TurnedIntoACommitment)] = ["checkId", "on"],
+        [nameof(Committed)] = ["checkId", "person", "on"],
+        [nameof(CommitmentDropped)] = ["checkId", "person", "on"],
+        [nameof(MarkedOnTrack)] = ["checkId"],     // how it goes is shown in totals only, never per person
+        [nameof(MarkedCompleted)] = ["checkId"],
         [nameof(NameAdded)] = ["checkId", "person"],
         [nameof(InterestCheckClosed)] = ["checkId", "on"],
         [nameof(ThemeChosen)] = ["checkId", "theme"],

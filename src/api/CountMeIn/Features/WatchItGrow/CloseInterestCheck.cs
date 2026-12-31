@@ -15,7 +15,7 @@ public static class CloseInterestCheckSlice
 {
     public static Decision Decide(IReadOnlyList<object> history, CloseInterestCheck cmd)
     {
-        var started = history.OfType<InterestCheckStarted>().FirstOrDefault();
+        var started = history.OfType<CheckStarted>().FirstOrDefault();
         if (started is null) return Decision.NotFound("No such interest check");
         if (!Ids.OwnerKeyMatches(cmd.OwnerKey, started.OwnerKeyHash)) return Decision.Forbidden("Only the owner can close this");
         if (history.OfType<InterestCheckClosed>().Any()) return Decision.Conflict("It's already closed");

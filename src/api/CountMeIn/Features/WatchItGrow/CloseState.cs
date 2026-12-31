@@ -19,7 +19,7 @@ public static class CloseState
         foreach (var e in history)
             switch (e)
             {
-                case InterestCheckStarted s: closesOn = s.ClosesOn; break;
+                case CheckStarted s: closesOn = s.ClosesOn; break;
                 case ClosingDateChanged c: closesOn = c.ClosesOn; break;
                 case InterestCheckClosed: byOwner = true; break;
             }
@@ -35,7 +35,7 @@ public static class CloseState
         var events = await CheckStore.Read(store, checkId);
         if (events.Count == 0) return Results.NotFound(new { error = "No such interest check" });
         var history = CheckStore.Unwrap(events);
-        var owner = history.OfType<InterestCheckStarted>().FirstOrDefault()?.OwnerKeyHash;
+        var owner = history.OfType<CheckStarted>().FirstOrDefault()?.OwnerKeyHash;
         if (!Ids.OwnerKeyMatches(http.Headers[Ids.OwnerKeyHeader].ToString(), owner))
             return Results.Json(new { error = "Only the owner can see this" }, statusCode: 403);
         return Results.Ok(Project(history, Ids.Today()));

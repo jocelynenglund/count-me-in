@@ -16,7 +16,7 @@ public static class ChangeClosingDateSlice
 {
     public static Decision Decide(IReadOnlyList<object> history, ChangeClosingDate cmd)
     {
-        var started = history.OfType<InterestCheckStarted>().FirstOrDefault();
+        var started = history.OfType<CheckStarted>().FirstOrDefault();
         if (started is null) return Decision.NotFound("There is no such interest check.");
         if (!Ids.OwnerKeyMatches(cmd.OwnerKey, started.OwnerKeyHash)) return Decision.Forbidden("Only the person who started it can change its date.");
         if (history.OfType<InterestCheckClosed>().Any()) return Decision.Conflict("You closed this one.");

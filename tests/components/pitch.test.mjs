@@ -32,6 +32,10 @@ test("PitchCard escapes the title and makes links in the pitch clickable", () =>
   assert.match(html, /<a href="https:\/\/adventvibes\.itsybit\.se" target="_blank"/);
 });
 
+const commitment = (v) => PitchCard(v, slots);
+thenComponent("PitchCard", "pitch-card", card({ kind: "commitment", status: "reached" }), commitment, "Count me in Board-game club It's on ★ It's on ★ It's on ★ It's on ★ It's on ★ It's on [count] Goal reached. You can still commit. [place]", "a commitment, reached");
+thenComponent("PitchCard", "pitch-card", card({ kind: "commitment", status: "closed" }), commitment, "Count me in Closed Board-game club Closed Saturdays at the library [count] It's closed for new people. If you've committed, you can still say how it goes. [place] Start your own", "a commitment, closed: no word about email");
+
 thenComponent("PitchCount", "pitch-count", { count: 3, goal: 10, open: true, meterBoxes: 10, meterOn: 3 }, PitchCount, "3 /10 in", "open");
 thenComponent("PitchCount", "pitch-count", { count: 12, goal: 12, open: false, meterBoxes: 10, meterOn: 10 }, PitchCount, "12 /12 were in", "closed");
 test("PitchCount draws the meter the view describes", () => {

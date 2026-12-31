@@ -32,6 +32,9 @@ test("SignupsChart scales bars to the busiest day; empty days are thin", () => {
 thenComponent("WhosInList", "whos-in", { people: [{ name: "Ann", leftEmail: true }, { name: "Bo", leftEmail: false }] }, WhosInList, "Ann @ Bo", "with and without email");
 thenComponent("WhosInList", "whos-in", { people: [] }, WhosInList, "Nobody yet. Share the link.", "nobody");
 
+thenComponent("WhosInList", "whos-in", { commitment: true, people: [{ name: "Bo", leftEmail: false }] }, WhosInList, "Interested, not committed yet Bo", "a commitment: those who haven't committed");
+thenComponent("WhosInList", "whos-in", { commitment: true, people: [] }, WhosInList, "", "a commitment with nobody left to ask: nothing");
+
 thenComponent("CopyEmailsButton", "reachable-people", { people: [{ name: "Ann", email: "ann@example.com" }, { name: "Bo", email: "bo@example.org" }] }, CopyEmailsButton,
   "Copy 2 emails of people who are in and want to hear. Paste them in Bcc.", "two");
 thenComponent("CopyEmailsButton", "reachable-people", { people: [{ name: "Ann", email: "ann@example.com" }] }, CopyEmailsButton,

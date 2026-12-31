@@ -17,6 +17,8 @@ public static class CheckStore
     private static readonly Dictionary<string, Type> EventTypes = new[]
     {
         typeof(InterestCheckStarted), typeof(InterestShown), typeof(InterestWithdrawn), typeof(NameAdded), typeof(InterestCheckClosed), typeof(ThemeChosen), typeof(ClosingDateChanged),
+        typeof(CommitmentStarted), typeof(TurnedIntoACommitment), typeof(Committed), typeof(CommitmentDropped), typeof(MarkedOnTrack), typeof(MarkedCompleted),
+        typeof(RemindersChosen), typeof(RemindersStopped), typeof(ReminderSent),
     }.ToDictionary(t => t.Name);
 
     /// <summary>The stored events as the plain records the slices decide over. Unknown types are skipped.</summary>

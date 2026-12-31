@@ -16,7 +16,7 @@ public static class ChooseThemeSlice
     public static Decision Decide(IReadOnlyList<object> history, ChooseTheme cmd)
     {
         // What this rule reads of the history: whether it started, and the owner key's hash.
-        var started = history.OfType<InterestCheckStarted>().FirstOrDefault();
+        var started = history.OfType<CheckStarted>().FirstOrDefault();
         if (started is null) return Decision.NotFound("There is no such interest check.");
         if (!Ids.OwnerKeyMatches(cmd.OwnerKey, started.OwnerKeyHash)) return Decision.Forbidden("Only the person who started it can change its look.");
         if (cmd.Theme is null || !Themes.All.Contains(cmd.Theme)) return Decision.Invalid("Pick one of the themes.");
