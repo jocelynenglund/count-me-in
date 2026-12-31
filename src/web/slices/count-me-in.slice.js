@@ -22,7 +22,9 @@ export function wire(root, { checkId, onDone, onError }) {
   root.querySelector("#in")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
+    const button = e.target.querySelector(".btn");
+    button.disabled = true; // one tap, one try: a busy host can take some seconds
     try { await send(checkId, { name: String(f.get("name") ?? "").trim(), email: String(f.get("email") ?? "").trim() }); onDone(); }
-    catch (err) { onError(err.message); }
+    catch (err) { button.disabled = false; onError(err.message); }
   });
 }

@@ -15,6 +15,24 @@ test("the frame tells the page around it its height, each time it changes", () =
   assert.deepEqual(sent, [[{ type: "countmein:height", height: 312 }, "*"], [{ type: "countmein:height", height: 180 }, "*"]]);
 });
 
+test("the first height goes out even when the browser isn't drawing the frame, and once", () => {
+  const sent = []; let changed;
+  globalThis.window = { parent: { postMessage: (m) => sent.push(m.height) } };
+  globalThis.ResizeObserver = class { constructor(fn) { changed = fn; } observe() {} };
+  tellHeight({ getBoundingClientRect: () => ({ height: 379 }) });
+  assert.deepEqual(sent, [379]);
+  changed();
+  assert.deepEqual(sent, [379], "the same height again");
+});
+
+test("a frame that isn't laid out tells no height", () => {
+  const sent = [];
+  globalThis.window = { parent: { postMessage: (m) => sent.push(m) } };
+  globalThis.ResizeObserver = class { observe() {} };
+  tellHeight({ getBoundingClientRect: () => ({ height: 0 }) });
+  assert.deepEqual(sent, []);
+});
+
 test("opened on its own, it tells nobody", () => {
   globalThis.window = {}; window.parent = window;
   globalThis.ResizeObserver = class { constructor() { assert.fail("watched its height"); } };
