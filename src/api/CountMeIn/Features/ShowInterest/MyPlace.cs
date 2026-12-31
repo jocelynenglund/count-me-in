@@ -10,11 +10,12 @@ namespace CountMeIn.Features.ShowInterest;
 
 public sealed record MyPlaceView(string Status, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Name);
 
-/// <summary>My Place: where this visitor stands: can join, in (by the name they gave) or closed. Closed wins.</summary>
+/// <summary>My Place: where this visitor stands: can join, in (by the name they gave) or closed. Closed wins. For a commitment it only says that it is one.</summary>
 public static class MyPlace
 {
     public static MyPlaceView Project(IReadOnlyList<object> history, string? personId, string today)
     {
+        if (history.Any(e => e is CommitmentStarted or TurnedIntoACommitment)) return new("commitment", null); // My Commitment says the rest
         if (Closed(history, today)) return new("closed", null);
         var me = personId is null ? null : PeopleIn(history).FirstOrDefault(p => p.PersonId == personId);
         return me is null ? new("can-join", null) : new("in", me.Name);
@@ -28,7 +29,7 @@ public static class MyPlace
         foreach (var e in history)
             switch (e)
             {
-                case InterestCheckStarted s: closesOn = s.ClosesOn; break;
+                case CheckStarted s: closesOn = s.ClosesOn; break;
                 case ClosingDateChanged c: closesOn = c.ClosesOn; break;
                 case InterestCheckClosed: byOwner = true; break;
             }

@@ -24,23 +24,27 @@ public static class MyInterestChecks
         var mine = new List<MyCheck>();
         foreach (var group in history.GroupBy(CheckIdOf))
         {
-            var started = group.OfType<InterestCheckStarted>().FirstOrDefault();
+            var started = group.OfType<CheckStarted>().FirstOrDefault();
             if (started is null) continue;
             if (!links.Any(l => l.CheckId == group.Key && Ids.OwnerKeyMatches(l.OwnerKey, started.OwnerKeyHash))) continue;
 
             // This view's fold of one check: how many are in, the closing date now, and whether the owner closed it.
             var isIn = new HashSet<string>();
+            var committed = new HashSet<string>(); var commitment = false; // a commitment counts who committed
             var closesOn = started.ClosesOn; var byOwner = false;
             foreach (var e in group)
                 switch (e)
                 {
                     case InterestShown s: isIn.Add(s.PersonId); break;
                     case InterestWithdrawn w: isIn.Remove(w.PersonId); break;
+                    case Committed c: committed.Add(c.PersonId); break;
+                    case CommitmentDropped d: committed.Remove(d.PersonId); break;
+                    case CommitmentStarted or TurnedIntoACommitment: commitment = true; break;
                     case InterestCheckClosed: byOwner = true; break;
                     case ClosingDateChanged c: closesOn = c.ClosesOn; break;
                 }
             var closed = byOwner || (closesOn is not null && string.CompareOrdinal(closesOn, today) < 0);
-            mine.Add(new MyCheck(group.Key, started.Title, isIn.Count, started.Goal, !closed));
+            mine.Add(new MyCheck(group.Key, started.Title, commitment ? committed.Count : isIn.Count, started.Goal, !closed));
         }
         mine.Reverse();
         return new(mine);
@@ -49,11 +53,14 @@ public static class MyInterestChecks
     /// <summary>Which check an event belongs to: the history here is several checks' events side by side.</summary>
     private static string CheckIdOf(object e) => e switch
     {
-        InterestCheckStarted x => x.CheckId,
+        CheckStarted x => x.CheckId,
         InterestShown x => x.CheckId,
         InterestWithdrawn x => x.CheckId,
         NameAdded x => x.CheckId,
         InterestCheckClosed x => x.CheckId,
+        TurnedIntoACommitment x => x.CheckId,
+        Committed x => x.CheckId,
+        CommitmentDropped x => x.CheckId,
         ThemeChosen x => x.CheckId,
         ClosingDateChanged x => x.CheckId,
         _ => "",

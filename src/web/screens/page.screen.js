@@ -12,10 +12,19 @@ export function show(screen, html, theme = "calm") {
 
 export const showMissing = (err) => show("closed", Missing(err));
 
-/** The API's refusal, exactly as it came. */
-export function showError(msg) {
-  const el = app().querySelector(".err");
+/** The refusal, exactly as it came; `part` names the spot when a page has more than one. */
+export function showError(msg, part) {
+  const el = app().querySelector(part ? `.err[data-err="${part}"]` : ".err");
   if (el) { el.textContent = msg; el.hidden = !msg; }
+}
+
+/** Arriving at a part of the page (#remind, from the card): open it and bring it into view. */
+export function openLinkedPart() {
+  if (location.hash !== "#remind") return;
+  const part = app().querySelector("#remind");
+  if (!part) return;
+  part.setAttribute("open", "");
+  part.scrollIntoView?.({ block: "center" });
 }
 
 /** Buttons that copy a link (data-copy). */

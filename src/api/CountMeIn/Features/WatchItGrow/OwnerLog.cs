@@ -7,18 +7,20 @@ using Microsoft.AspNetCore.Routing;
 
 namespace CountMeIn.Features.WatchItGrow;
 
-/// <summary>The Owner Log view: every field except the key hash, for the holder of the owner key
+/// <summary>The Owner Log view: every field except the key hash and what someone chose for reminders, for the holder of the owner key
 /// only; anyone else gets null (the endpoint answers 403). The browser's How It's Going view is
 /// worked out from this.</summary>
 public static class OwnerLog
 {
     public static IReadOnlyList<Dictionary<string, object?>>? Project(IReadOnlyList<object> history, string? ownerKey)
     {
-        if (!Ids.OwnerKeyMatches(ownerKey, history.OfType<InterestCheckStarted>().FirstOrDefault()?.OwnerKeyHash)) return null;
+        if (!Ids.OwnerKeyMatches(ownerKey, history.OfType<CheckStarted>().FirstOrDefault()?.OwnerKeyHash)) return null;
         return history.Select(e =>
         {
             var flat = CheckStore.Flat(e);
             flat.Remove("ownerKeyHash");
+            // When someone wants reminding is theirs, not the owner's.
+            if (e is RemindersChosen or RemindersStopped or ReminderSent) foreach (var k in flat.Keys.Where(k => k is not ("type" or "checkId")).ToList()) flat.Remove(k);
             return flat;
         }).ToList();
     }

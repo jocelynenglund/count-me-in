@@ -1,4 +1,7 @@
+using CountMeIn.Features.HowItsGoing;
+using CountMeIn.Features.MakeACommitment;
 using CountMeIn.Features.PickALook;
+using CountMeIn.Features.RemindMe;
 using CountMeIn.Features.ShowInterest;
 using CountMeIn.Features.StartAnInterestCheck;
 using CountMeIn.Features.WatchItGrow;
@@ -9,6 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace CountMeIn;
 
@@ -35,6 +39,14 @@ public class CountMeInModule : IModule
     {
         // One in-memory limiter for the open writes (a test may register its own first).
         services.TryAddSingleton<WriteLimits>();
+        // Reminders: browser notifications, sent once a minute at most, and only for checks where someone asked for them.
+        services.TryAddSingleton(ModuleData.From(config));
+        services.TryAddSingleton<VapidKeys>();
+        services.TryAddSingleton<ReminderAddresses>();
+        services.TryAddSingleton<IPushSender>(sp => new WebPushSender(sp.GetRequiredService<VapidKeys>()));
+        services.AddSingleton(sp => new ReminderClock(sp.GetRequiredService<ILockingEventStore>(), sp.GetRequiredService<IPushSender>(), sp.GetRequiredService<ReminderAddresses>(),
+            TimeProvider.System, sp.GetRequiredService<ILogger<ReminderClock>>()));
+        services.AddHostedService(sp => sp.GetRequiredService<ReminderClock>());
     }
 
     public void MapEndpoints(WebApplication app)
@@ -64,6 +76,20 @@ public class CountMeInModule : IModule
         ReachablePeople.Map(group);
         ClosingDate.Map(group);
         CloseState.Map(group);
+        StartACommitmentEndpoint.Map(group);
+        CommitEndpoint.Map(group);
+        DropMyCommitmentEndpoint.Map(group);
+        TurnIntoACommitmentEndpoint.Map(group);
+        MyCommitment.Map(group);
+        CommitmentCount.Map(group);
+        MarkOnTrackEndpoint.Map(group);
+        MarkCompletedEndpoint.Map(group);
+        MyProgress.Map(group);
+        ProgressTogether.Map(group);
+        WhoHasCommitted.Map(group);
+        ChooseRemindersEndpoint.Map(group);
+        StopRemindersEndpoint.Map(group);
+        MyReminders.Map(group);
         // Which release the host runs: the web deploy waits for its tag here before it uploads the pages (API ships before web).
         group.MapGet("/version", () => Results.Ok(new { version = typeof(CountMeInModule).Assembly.GetName().Version?.ToString(3) }));
     }

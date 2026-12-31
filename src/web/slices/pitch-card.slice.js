@@ -7,7 +7,7 @@ export const read = (checkId) => req("GET", `/checks/${encodeURIComponent(checkI
 
 /**
  * The idea itself (view: pitchCard): the top bar's right-hand side, the stripes or "It's on" banner,
- * the title and pitch, and the notes once it's reached or closed. `slots` are the other parts of the
+ * the title and pitch, and the notes once it's reached or closed (`kind` is "commitment" for one). `slots` are the other parts of the
  * page, already drawn, placed where they belong: the count under the pitch, "my place" after the notes.
  */
 export function PitchCard(v, slots = {}) {
@@ -22,8 +22,9 @@ export function PitchCard(v, slots = {}) {
       ${closed ? `<div class="tag">Closed</div>` : ""}
       ${v.pitch && !reached ? `<p class="pitch">${linkify(v.pitch)}</p>` : ""}
       ${slots.count ?? ""}
-      ${reached ? `<p class="pitch">Goal reached.${v.closesOn ? ` Names still welcome until ${fmtDay(v.closesOn)}.` : " Names still welcome."}</p>` : ""}
-      ${closed ? `<p class="pitch">They've stopped taking names. If you were in and left an email, you'll hear from them.</p>` : ""}
+      ${reached ? `<p class="pitch">Goal reached.${v.closesOn ? ` ${v.kind ? "You can still commit" : "Names still welcome"} until ${fmtDay(v.closesOn)}.` : v.kind ? " You can still commit." : " Names still welcome."}</p>` : ""}
+      ${closed && v.kind ? `<p class="pitch">It's closed for new people. If you've committed, you can still say how it goes.</p>` : ""}
+      ${closed && !v.kind ? `<p class="pitch">They've stopped taking names. If you were in and left an email, you'll hear from them.</p>` : ""}
       ${slots.place ?? ""}
       <div class="grow"></div>
       ${closed ? `<a class="ghost" href="./">Start your own</a>` : ""}

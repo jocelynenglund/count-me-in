@@ -15,7 +15,7 @@ public static class AddMyNameSlice
 {
     public static Decision Decide(IReadOnlyList<object> history, AddMyName cmd)
     {
-        if (!history.OfType<InterestCheckStarted>().Any()) return Decision.NotFound("No such interest check");
+        if (!history.OfType<CheckStarted>().Any()) return Decision.NotFound("No such interest check");
         if (!Ids.IsValidId(cmd.PersonId) || !IsIn(history, cmd.PersonId!)) return Decision.Conflict("You're not counted in");
         var name = (cmd.Name ?? "").Trim();
         if (name.Length == 0) return Decision.Invalid("What's your name?");
@@ -24,14 +24,14 @@ public static class AddMyNameSlice
         return Decision.Accept(new NameAdded(cmd.CheckId, cmd.PersonId!, Ids.PersonHandle(cmd.CheckId, cmd.PersonId!), name));
     }
 
-    /// <summary>The fold this rule needs: is the person in now (their latest show or withdraw decides)?</summary>
+    /// <summary>The fold this rule needs: is the person in now (counted in or committed, and not left since)?</summary>
     private static bool IsIn(IReadOnlyList<object> history, string personId)
     {
         var isIn = false;
         foreach (var e in history)
         {
-            if (e is InterestShown s && s.PersonId == personId) isIn = true;
-            else if (e is InterestWithdrawn w && w.PersonId == personId) isIn = false;
+            if (e is InterestShown s && s.PersonId == personId || e is Committed c && c.PersonId == personId) isIn = true;
+            else if (e is InterestWithdrawn w && w.PersonId == personId || e is CommitmentDropped d && d.PersonId == personId) isIn = false;
         }
         return isIn;
     }

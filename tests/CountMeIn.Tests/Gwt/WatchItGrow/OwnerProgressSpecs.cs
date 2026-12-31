@@ -26,4 +26,10 @@ public class OwnerProgressSpecs
         Chapter.Scenario("Closed by its date")
             .Given(Started(goal: 10, closesOn: "2026-11-08"))
             .ThenView("Owner Progress", h => OwnerProgress.Project(h, Today), new OwnerProgressView("Board games", 0, 10, 10, "closed", "2026-11-08", 10, 0));
+
+    [Fact]
+    public void A_commitment_counts_who_committed() =>
+        Chapter.Scenario("A commitment counts who committed")
+            .Given(Commitments.Eve, Commitments.Interested("p1"), Commitments.Interested("p2"), Commitments.Turned(), Commitments.Commits("p1"))
+            .ThenView("Owner Progress", h => OwnerProgress.Project(h, "2027-01-10"), new OwnerProgressView("Learn the EVE Stack in 2027", 1, 27, 26, "open", null, 10, 1));
 }

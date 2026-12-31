@@ -13,8 +13,8 @@ export async function send({ title, pitch, goal, closesOn, theme }) {
 }
 
 /**
- * The form for a new interest check (read: start-form). `slots` are the look picker and the
- * list of this device's checks, already drawn, which sit inside the form.
+ * The form for a new interest check (read: start-form). `slots` are the look picker, the way to
+ * start a commitment instead and the list of this device's checks, already drawn, which sit inside the form.
  */
 export function StartForm(v, slots = {}) {
   return `<form class="body" id="start" data-component="StartForm" novalidate>
@@ -29,6 +29,7 @@ export function StartForm(v, slots = {}) {
       <p class="err" hidden></p>
       <div class="grow"></div>
       <button class="btn" type="submit">Start counting</button>
+      ${slots.commitment ?? ""}
       ${slots.mine ?? ""}
     </form>`;
 }

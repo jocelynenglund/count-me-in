@@ -12,6 +12,8 @@ import { CloseButton, wire as wireClose } from "../slices/close-interest-check.s
 import { read as readCheckLookChoices } from "../slices/check-look-choices.slice.js";
 import { LookPicker, wire as wireChooseTheme } from "../slices/choose-theme.slice.js";
 import { read as readShareLinks, ShareBox } from "../slices/share-links.slice.js";
+import { read as readWhoHasCommitted, WhoHasCommitted } from "../slices/who-has-committed.slice.js";
+import { TurnIntoCommitmentButton, wire as wireTurn } from "../slices/turn-into-a-commitment.slice.js";
 import { ownerKeyFor } from "../lib/device.js";
 import { TopBar } from "./page.chrome.js";
 import { show, showMissing, showError, wireCopyButtons, root } from "./page.screen.js";
@@ -19,10 +21,10 @@ import { showPitch } from "./pitch.screen.js";
 
 export async function showOwner(checkId) {
   const ownerKey = ownerKeyFor(checkId);
-  let progress, chart, people, reachable, closing, closed, looks;
+  let progress, chart, people, committed, reachable, closing, closed, looks;
   try {
-    [progress, chart, people, reachable, closing, closed, looks] = await Promise.all([
-      readOwnerProgress(checkId, ownerKey), readSignupsPerDay(checkId, ownerKey), readWhosIn(checkId, ownerKey), readReachablePeople(checkId, ownerKey),
+    [progress, chart, people, committed, reachable, closing, closed, looks] = await Promise.all([
+      readOwnerProgress(checkId, ownerKey), readSignupsPerDay(checkId, ownerKey), readWhosIn(checkId, ownerKey), readWhoHasCommitted(checkId, ownerKey), readReachablePeople(checkId, ownerKey),
       readClosingDate(checkId, ownerKey), readCloseState(checkId, ownerKey), readCheckLookChoices(checkId),
     ]);
   } catch (err) { return err.status === 403 ? showPitch(checkId) : showMissing(err); }
@@ -34,6 +36,7 @@ export async function showOwner(checkId) {
       ${SignupsChart(chart)}
       ${CopyEmailsButton(reachable)}
       ${WhosInList(people)}
+      ${WhoHasCommitted(committed, { turn: TurnIntoCommitmentButton() })}
       <div class="grow"></div>
       ${ShareBox(links)}
       ${ClosingDateField(closing)}
@@ -48,4 +51,5 @@ export async function showOwner(checkId) {
   wireChooseTheme(root(), again);
   wireCopyButtons();
   wireClose(root(), again);
+  wireTurn(root(), again);
 }

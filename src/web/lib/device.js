@@ -18,6 +18,28 @@ export function adoptHandover() {
   if (p && /^[a-z0-9]{8,64}$/.test(p) && !get("cmi_person")) set("cmi_person", p);
 }
 
+const onIPhone = () => /iPhone|iPad|iPod/.test(navigator.userAgent ?? "");
+
+/**
+ * This browser's address for notifications (a push subscription); asks for permission first. `publicKey` fetches the server's key.
+ * Throws a sentence to show when it can't: said no, not supported, or an iPhone where the page isn't on the home screen yet.
+ */
+export async function notificationAddress(publicKey) {
+  if (!("serviceWorker" in navigator) || !("PushManager" in globalThis) || !("Notification" in globalThis)) {
+    if (!onIPhone()) throw new Error("This browser can't show notifications. Try another one.");
+    // The page on the home screen starts with an empty memory, so the address carries who you are (adoptHandover reads it there).
+    history.replaceState(null, "", `${location.pathname}${location.search}#p=${personId()}`);
+    throw new Error("On iPhone, put this page on your home screen first: tap Share, then Add to Home Screen. Open it from there and choose again.");
+  }
+  if ((await Notification.requestPermission()) !== "granted") throw new Error("Notifications are off for this page. Allow them in the browser's settings, then try again.");
+  const key = await publicKey();
+  const reg = await navigator.serviceWorker.register("sw.js");
+  await navigator.serviceWorker.ready;
+  const bytes = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  try { return (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes })).toJSON(); }
+  catch { throw new Error("The browser wouldn't turn on notifications. Try again in a moment."); }
+}
+
 export const rememberOwnerKey = (checkId, key) => set(`cmi_owner_${checkId}`, key);
 
 /** The owner key for a check: from the link's fragment (#k=, which is kept), else the stored one. */

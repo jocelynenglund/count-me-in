@@ -138,3 +138,13 @@ body[data-theme="christmas"] .in:focus { outline-color: var(--acid); }
 .pitch a { color: inherit; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .mailrow { display: flex; align-items: center; gap: 12px; } .mailrow .look { flex: 0 0 auto; padding: 0 14px; } .mailrow span { font-size: 13px; opacity: .8; }
 .c { display: contents; } /* a component with several top-level parts: it stays out of the page layout */
+
+/* Commitments: how it goes, and the reminders */
+.hint { margin: 0; font-size: 14px; }
+.ask { margin: 0; font-weight: 600; }
+.done { margin: 0; font-weight: 700; font-size: 18px; }
+.look:disabled, .ghost:disabled { opacity: .6; cursor: progress; }
+.field select.in { appearance: auto; }
+details > summary { cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
+details[open] > summary { margin-bottom: 12px; }
+a.link { display: inline-block; }

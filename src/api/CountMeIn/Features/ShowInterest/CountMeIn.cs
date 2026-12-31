@@ -14,8 +14,9 @@ public static class CountMeInSlice
 {
     public static Decision Decide(IReadOnlyList<object> history, CountMeInCommand cmd)
     {
-        if (!history.OfType<InterestCheckStarted>().Any()) return Decision.NotFound("No such interest check");
+        if (!history.OfType<CheckStarted>().Any()) return Decision.NotFound("No such interest check");
         if (history.OfType<InterestCheckClosed>().Any()) return Decision.Conflict("This interest check has closed");
+        if (history.Any(e => e is CommitmentStarted or TurnedIntoACommitment)) return Decision.Conflict("This is a commitment now. Open the page again to commit.");
 
         var name = (cmd.Name ?? "").Trim();
         var email = (cmd.Email ?? "").Trim();

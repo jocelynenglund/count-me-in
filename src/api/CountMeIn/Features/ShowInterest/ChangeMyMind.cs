@@ -14,7 +14,7 @@ public static class ChangeMyMindSlice
 {
     public static Decision Decide(IReadOnlyList<object> history, ChangeMyMind cmd)
     {
-        if (!history.OfType<InterestCheckStarted>().Any()) return Decision.NotFound("No such interest check");
+        if (!history.OfType<CheckStarted>().Any()) return Decision.NotFound("No such interest check");
         if (!Ids.IsValidId(cmd.PersonId) || !IsIn(history, cmd.PersonId!)) return Decision.Conflict("You're not counted in");
 
         return Decision.Accept(new InterestWithdrawn(cmd.CheckId, cmd.PersonId!, Ids.PersonHandle(cmd.CheckId, cmd.PersonId!), cmd.Today));
@@ -27,7 +27,7 @@ public static class ChangeMyMindSlice
         foreach (var e in history)
         {
             if (e is InterestShown s && s.PersonId == personId) isIn = true;
-            else if (e is InterestWithdrawn w && w.PersonId == personId) isIn = false;
+            else if (e is InterestWithdrawn w && w.PersonId == personId || e is CommitmentDropped d && d.PersonId == personId) isIn = false;
         }
         return isIn;
     }

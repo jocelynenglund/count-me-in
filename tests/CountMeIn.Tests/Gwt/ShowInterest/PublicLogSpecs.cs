@@ -74,4 +74,11 @@ public class PublicLogSpecs
             {
                 new Dictionary<string, object?> { ["type"] = "NameAdded", ["checkId"] = "c1", ["person"] = Ana },
             });
+
+    [Fact]
+    public void How_someone_is_doing_never_shows_per_person() =>
+        Chapter.Scenario("How someone is doing never shows per person")
+            .Given(Started, new Committed("c1", "p1", Ana, Today), new MarkedOnTrack("c1", "p1", Ana, Today), new MarkedCompleted("c1", "p1", Ana, Today), new RemindersChosen("c1", "p1", "every day", null, "08:00", "Europe/Stockholm"), new RemindersStopped("c1", "p1"), new ReminderSent("c1", "p1", Today))
+            .ThenView("Public Log", h => Fields(PublicLog.Project(h).Skip(1).ToList()),
+                "type,checkId,person,on | type,checkId | type,checkId | type | type | type");
 }

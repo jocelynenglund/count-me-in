@@ -5,6 +5,7 @@ import { read as readMyPlace, MyPlace } from "../slices/my-place.slice.js";
 import { OneTapButton, wire as wireOneTap } from "../slices/count-me-in-with-one-tap.slice.js";
 import { AddMyNameForm, wire as wireAddMyName } from "../slices/add-my-name.slice.js";
 import { TakeMeOffButton, wire as wireChangeMyMind } from "../slices/change-my-mind.slice.js";
+import { showCommitmentCard } from "./commitment-card.screen.js";
 import { Missing } from "./page.chrome.js";
 import { show, showError, root } from "./page.screen.js";
 
@@ -13,6 +14,8 @@ export async function showEmbed(checkId) {
   let count, place;
   try { [count, place] = await Promise.all([readPitchCount(checkId), readMyPlace(checkId)]); }
   catch (err) { show("embed", Missing(err), "calm"); return false; }
+
+  if (place.status === "commitment") return showCommitmentCard(checkId);
 
   const place$ = MyPlace(place, { join: OneTapButton(), addName: AddMyNameForm({ name: place.suggestedName }), takeMeOff: TakeMeOffButton() });
   show("embed", PitchCount(count) + place$, "calm");

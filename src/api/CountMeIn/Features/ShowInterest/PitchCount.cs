@@ -19,7 +19,7 @@ public static class PitchCount
         var closed = f.ClosedByOwner || (f.ClosesOn is not null && string.CompareOrdinal(f.ClosesOn, today) < 0);
         var boxes = Math.Min(f.Goal, 10);
         if (f.Goal <= 0) return new(f.Count, f.Goal, !closed, Math.Max(boxes, 0), 0);
-        var on = Math.Min(boxes, (int)Math.Round((double)f.Count / f.Goal * boxes, MidpointRounding.AwayFromZero));
+        var on = Math.Min(boxes, Math.Max(f.Count > 0 ? 1 : 0, (int)Math.Round((double)f.Count / f.Goal * boxes, MidpointRounding.AwayFromZero)));
         return new(f.Count, f.Goal, !closed, boxes, on);
     }
 
@@ -33,7 +33,7 @@ public static class PitchCount
         foreach (var e in history)
             switch (e)
             {
-                case InterestCheckStarted s: goal = s.Goal; closesOn = s.ClosesOn; break;
+                case CheckStarted s: goal = s.Goal; closesOn = s.ClosesOn; break;
                 case ClosingDateChanged c: closesOn = c.ClosesOn; break;
                 case InterestShown s: isIn.Add(s.PersonId); break;
                 case InterestWithdrawn w: isIn.Remove(w.PersonId); break;

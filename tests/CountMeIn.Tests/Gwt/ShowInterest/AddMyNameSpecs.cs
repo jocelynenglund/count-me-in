@@ -50,4 +50,11 @@ public class AddMyNameSpecs
             .Given()
             .When("Add My Name", new AddMyName("c1", "p1", "Ann"), AddMyNameSlice.Decide)
             .ThenNothing("No such interest check", nameof(ErrorKind.NotFound));
+
+    [Fact]
+    public void Who_commits_can_add_a_name_too() =>
+        Chapter.Scenario("Who commits can add a name too")
+            .Given(Commitments.Run, Commitments.Commits("p1", "run"))
+            .When("Add My Name", new AddMyName("run", "p1", "Ann"), AddMyNameSlice.Decide)
+            .Then(new NameAdded("run", "p1", Ids.PersonHandle("run", "p1"), "Ann"));
 }
