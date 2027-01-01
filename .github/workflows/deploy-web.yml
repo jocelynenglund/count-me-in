@@ -93,6 +93,12 @@ jobs:
           GWT_EXPORT: ${{ runner.temp }}/gwt-api
         run: dotnet test tests/CountMeIn.Tests
 
+      # Rules in the code that the plan (docs/plan.json) doesn't ask for: a warning and a list, never a stop.
+      - name: Plan check (warns only)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: scripts/plan-check.sh
+
       # The screens, observed: each screen runs against a recording fetch (tests/screens-pass.test.mjs), and
       # this time with the API's route list from the server tests, so it also fails on a route the API lacks
       # or a view or command of the API that no screen calls. SCREENS_OUT is what it saw.
