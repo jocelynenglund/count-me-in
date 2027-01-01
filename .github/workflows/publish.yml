@@ -130,3 +130,12 @@ jobs:
       # don't save it (deploy-web.yml saves only the web's book).
       - name: Save the API's Event Book model (this release)
         run: python3 -I scripts/save-gwt-export.py --app count-me-in-api "$RUNNER_TEMP/gwt-api"
+
+      # Off a self-hosted runner nothing is saved above: the book is left here, and fetched every night.
+      - name: Leave the build book to be fetched
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-book-count-me-in-api
+          path: ${{ runner.temp }}/gwt-api/gwt-export.json
+          retention-days: 7
+          if-no-files-found: warn
