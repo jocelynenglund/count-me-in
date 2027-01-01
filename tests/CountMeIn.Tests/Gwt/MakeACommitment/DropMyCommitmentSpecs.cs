@@ -29,4 +29,11 @@ public class DropMyCommitmentSpecs
             .Given(Run, Commits("p1", "run"), Drops("p1", "run"))
             .When("Drop my commitment", new DropMyCommitment("run", "p1", Jan10), DropMyCommitmentSlice.Decide)
             .ThenNothing("You haven't committed", nameof(ErrorKind.Conflict));
+
+    [Fact]
+    public void Dropping_out_of_nothing() =>
+        Chapter.Scenario("Dropping out of nothing")
+            .Given()
+            .When("Drop my commitment", new DropMyCommitment("nope", "p1", Jan10), DropMyCommitmentSlice.Decide)
+            .ThenNothing("No such interest check", nameof(ErrorKind.NotFound));
 }

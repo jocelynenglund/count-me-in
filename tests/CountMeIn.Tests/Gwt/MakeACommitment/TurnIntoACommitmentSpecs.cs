@@ -36,4 +36,11 @@ public class TurnIntoACommitmentSpecs
             .Given(Eve, ClosedOf("eve"))
             .When("Turn into a commitment", new TurnIntoACommitment("eve", "k1", Jan10), TurnIntoACommitmentSlice.Decide)
             .ThenNothing("This interest check has closed", nameof(ErrorKind.Conflict));
+
+    [Fact]
+    public void No_check_to_turn_into_one() =>
+        Chapter.Scenario("No check to turn into one")
+            .Given()
+            .When("Turn into a commitment", new TurnIntoACommitment("nope", "k1", Jan10), TurnIntoACommitmentSlice.Decide)
+            .ThenNothing("No such interest check", nameof(ErrorKind.NotFound));
 }

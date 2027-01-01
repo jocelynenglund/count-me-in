@@ -29,4 +29,11 @@ public class MarkCompletedSpecs
             .Given(Commits("p1"), Completes("p1"))
             .When("Mark completed", new MarkCompleted("eve", "p1", "2027-03-02"), MarkCompletedSlice.Decide)
             .ThenNothing("You've already completed it", nameof(ErrorKind.Conflict));
+
+    [Fact]
+    public void Completing_something_that_isnt_there() =>
+        Chapter.Scenario("Completing something that isn't there")
+            .Given()
+            .When("Mark completed", new MarkCompleted("nope", "p1", "2027-03-01"), MarkCompletedSlice.Decide)
+            .ThenNothing("No such interest check", nameof(ErrorKind.NotFound));
 }

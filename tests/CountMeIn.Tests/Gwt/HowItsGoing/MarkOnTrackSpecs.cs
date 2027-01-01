@@ -43,4 +43,11 @@ public class MarkOnTrackSpecs
             .Given(Commits("p1"), OnTrack("p1"))
             .When("Mark on track", new MarkOnTrack("eve", "p1", "2027-01-17"), MarkOnTrackSlice.Decide)
             .Then(OnTrack("p1", "2027-01-17"));
+
+    [Fact]
+    public void On_track_with_something_that_isnt_there() =>
+        Chapter.Scenario("On track with something that isn't there")
+            .Given()
+            .When("Mark on track", new MarkOnTrack("nope", "p1", Jan10), MarkOnTrackSlice.Decide)
+            .ThenNothing("No such interest check", nameof(ErrorKind.NotFound));
 }

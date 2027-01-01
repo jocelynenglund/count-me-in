@@ -64,4 +64,11 @@ public class ChooseRemindersSpecs
             .Given(Commits("p1"), Completes("p1"))
             .When("Choose reminders", new ChooseReminders("eve", "p1", "every week", "Sunday", "19:00", "Europe/Stockholm"), ChooseRemindersSlice.Decide)
             .ThenNothing("You've already completed it", nameof(ErrorKind.Conflict));
+
+    [Fact]
+    public void Reminders_for_something_that_isnt_there() =>
+        Chapter.Scenario("Reminders for something that isn't there")
+            .Given()
+            .When("Choose reminders", new ChooseReminders("nope", "p1", "every week", "Sunday", "19:00", "Europe/Stockholm"), ChooseRemindersSlice.Decide)
+            .ThenNothing("No such interest check", nameof(ErrorKind.NotFound));
 }
