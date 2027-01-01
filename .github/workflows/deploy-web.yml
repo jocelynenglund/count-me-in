@@ -21,7 +21,9 @@ on:
 jobs:
   gate:
     name: API before web
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Only after this repo's own release. A pull request can bring a workflow with the same name, and the jobs
+    # here check out that run's commit and have the secrets.
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     outputs:
       hold: ${{ steps.check.outputs.hold }}
@@ -62,6 +64,7 @@ jobs:
   # Jocelyn's machine the deploy saves the web's build book (count-me-in-web); the API's is saved by publish.yml.
   test:
     name: Tests + Event Book model
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)   # as the gate
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
@@ -167,3 +170,12 @@ jobs:
 
       - name: Save the web's Event Book model (this deploy)
         run: python3 -I scripts/save-gwt-export.py --app count-me-in-web "$RUNNER_TEMP/gwt-web"
+
+      # Off a self-hosted runner nothing is saved above: the book is left here, and fetched every night.
+      - name: Leave the build book to be fetched
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-book-count-me-in-web
+          path: ${{ runner.temp }}/gwt-web/gwt-export.json
+          retention-days: 7
+          if-no-files-found: warn
