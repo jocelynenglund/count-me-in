@@ -88,4 +88,11 @@ public class CountMeInSpecs
             .Given()
             .When("Count Me In", CountIn(checkId: "c9"), CountMeInSlice.Decide)
             .ThenNothing("No such interest check", nameof(ErrorKind.NotFound));
+
+    [Fact]
+    public void It_became_a_commitment_while_the_form_was_open() =>
+        Chapter.Scenario("It became a commitment while the form was open")
+            .Given(Started, new TurnedIntoACommitment("c1", Today))
+            .When("Count Me In", CountIn(), CountMeInSlice.Decide)
+            .ThenNothing("This is a commitment now. Open the page again to commit.", nameof(ErrorKind.Conflict));
 }

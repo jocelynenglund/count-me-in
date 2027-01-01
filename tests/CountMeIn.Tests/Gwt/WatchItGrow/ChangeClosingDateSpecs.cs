@@ -51,4 +51,18 @@ public class ChangeClosingDateSpecs
             .Given(Ev.Started(), Ev.Closed())
             .When("Change Closing Date", Move("2026-11-30"), ChangeClosingDateSlice.Decide)
             .ThenNothing("You closed this one.", nameof(ErrorKind.Conflict));
+
+    [Fact]
+    public void No_check_to_change_the_date_of() =>
+        Chapter.Scenario("No check to change the date of")
+            .Given()
+            .When("Change Closing Date", new ChangeClosingDate("nope", "k1", "2026-11-30", "2026-11-20"), ChangeClosingDateSlice.Decide)
+            .ThenNothing("There is no such interest check.", nameof(ErrorKind.NotFound));
+
+    [Fact]
+    public void A_new_closing_date_must_look_like_2026_12_31() =>
+        Chapter.Scenario("A new closing date must look like 2026-12-31")
+            .Given(Ev.Started())
+            .When("Change Closing Date", Move("31 December"), ChangeClosingDateSlice.Decide)
+            .ThenNothing("The closing date must look like 2026-12-31", nameof(ErrorKind.Invalid));
 }

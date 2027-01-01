@@ -5905,6 +5905,1347 @@
      ]
     }
    ]
+  },
+  {
+   "name": "Show interest",
+   "slices": [
+    {
+     "ref": "S1",
+     "name": "Add my name",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Check in a frame"
+     },
+     "command": {
+      "name": "Add my name",
+      "fields": [
+       "checkId",
+       "name",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Name added",
+       "fields": [
+        "checkId",
+        "name",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "An added name can't be longer than 60 characters",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "pitch": "Fridays",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "c1",
+          "personId": "p1",
+          "on": "2026-11-09"
+         }
+        }
+       ],
+       "when": {
+        "command": "Add my name",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "name": "(61 characters)"
+        }
+       },
+       "then": {
+        "rejected": "Your name must be 60 characters or fewer"
+       }
+      },
+      {
+       "name": "A name on no such check",
+       "mustHave": true,
+       "when": {
+        "command": "Add my name",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "name": "Ann"
+        }
+       },
+       "then": {
+        "rejected": "No such interest check"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S2",
+     "name": "Count Me In",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Pitch page"
+     },
+     "command": {
+      "name": "Count Me In",
+      "fields": [
+       "checkId",
+       "email",
+       "name",
+       "on",
+       "personId",
+       "today"
+      ]
+     },
+     "events": [
+      {
+       "name": "Interest Shown",
+       "fields": [
+        "checkId",
+        "email?",
+        "name",
+        "on",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "A name can't be longer than 60 characters",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count Me In",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "name": "(61 characters)",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "Your name must be 60 characters or fewer"
+       }
+      },
+      {
+       "name": "An email can't be longer than 200 characters",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count Me In",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "name": "Ana",
+         "email": "(201 characters)",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "Your email must be 200 characters or fewer"
+       }
+      },
+      {
+       "name": "A person id with odd characters is refused",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count Me In",
+        "values": {
+         "checkId": "c1",
+         "personId": "a b",
+         "name": "Ana",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "invalid personId"
+       }
+      },
+      {
+       "name": "It became a commitment while the form was open",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        },
+        {
+         "event": "Turned into a commitment",
+         "values": {
+          "checkId": "c1",
+          "on": "2026-11-04"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count Me In",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "name": "Ana",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "This is a commitment now. Open the page again to commit."
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S3",
+     "name": "Count me in with one tap",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Check in a frame"
+     },
+     "command": {
+      "name": "Count me in with one tap",
+      "fields": [
+       "checkId",
+       "personId",
+       "today"
+      ]
+     },
+     "events": [
+      {
+       "name": "Interest shown",
+       "fields": [
+        "checkId",
+        "email?",
+        "name",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "One tap needs a valid person id",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "pitch": "Fridays",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count me in with one tap",
+        "values": {
+         "checkId": "c1",
+         "personId": "a b",
+         "today": "2026-11-09"
+        }
+       },
+       "then": {
+        "rejected": "invalid personId"
+       }
+      },
+      {
+       "name": "One tap on no such check",
+       "mustHave": true,
+       "when": {
+        "command": "Count me in with one tap",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "today": "2026-11-09"
+        }
+       },
+       "then": {
+        "rejected": "No such interest check"
+       }
+      },
+      {
+       "name": "It became a commitment while the page was open",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "pitch": "Fridays",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        },
+        {
+         "event": "Turned into a commitment",
+         "values": {
+          "checkId": "c1",
+          "on": "2026-11-09"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count me in with one tap",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "today": "2026-11-09"
+        }
+       },
+       "then": {
+        "rejected": "This is a commitment now. Open the page again to commit."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Watch it grow",
+   "slices": [
+    {
+     "ref": "S4",
+     "name": "Change Closing Date",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Owner page"
+     },
+     "command": {
+      "name": "Change Closing Date",
+      "fields": [
+       "checkId",
+       "closesOn",
+       "ownerKey",
+       "today"
+      ]
+     },
+     "events": [
+      {
+       "name": "Closing Date Changed",
+       "fields": [
+        "checkId",
+        "closesOn?",
+        "ownerKey",
+        "today"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "No check to change the date of",
+       "mustHave": true,
+       "when": {
+        "command": "Change Closing Date",
+        "values": {
+         "checkId": "nope",
+         "ownerKey": "k1",
+         "closesOn": "2026-11-30",
+         "today": "2026-11-20"
+        }
+       },
+       "then": {
+        "rejected": "There is no such interest check."
+       }
+      },
+      {
+       "name": "A new closing date must look like 2026-12-31",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "pitch": "Fridays",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Change Closing Date",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1",
+         "closesOn": "31 December",
+         "today": "2026-11-20"
+        }
+       },
+       "then": {
+        "rejected": "The closing date must look like 2026-12-31"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S5",
+     "name": "Close Interest Check",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Owner page"
+     },
+     "command": {
+      "name": "Close Interest Check",
+      "fields": [
+       "checkId",
+       "on",
+       "ownerKey",
+       "today"
+      ]
+     },
+     "events": [
+      {
+       "name": "Interest Check Closed",
+       "fields": [
+        "checkId",
+        "on",
+        "ownerKey"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "No such interest check",
+       "mustHave": true,
+       "when": {
+        "command": "Close Interest Check",
+        "values": {
+         "checkId": "c9",
+         "ownerKey": "k1",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "No such interest check"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Remind me",
+   "slices": [
+    {
+     "ref": "S6",
+     "name": "Choose reminders",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Remind me"
+     },
+     "command": {
+      "name": "Choose reminders",
+      "fields": [
+       "checkId",
+       "day",
+       "howOften",
+       "personId",
+       "time",
+       "timeZone"
+      ]
+     },
+     "events": [
+      {
+       "name": "Reminders chosen",
+       "fields": [
+        "checkId",
+        "day",
+        "howOften",
+        "personId",
+        "time",
+        "timeZone"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Every week needs a weekday",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-10"
+         }
+        }
+       ],
+       "when": {
+        "command": "Choose reminders",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "howOften": "every week",
+         "time": "19:00",
+         "timeZone": "Europe/Stockholm"
+        }
+       },
+       "then": {
+        "rejected": "Which day of the week?"
+       }
+      },
+      {
+       "name": "How often is one of two",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-10"
+         }
+        }
+       ],
+       "when": {
+        "command": "Choose reminders",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "howOften": "every hour",
+         "day": "Sunday",
+         "time": "19:00",
+         "timeZone": "Europe/Stockholm"
+        }
+       },
+       "then": {
+        "rejected": "How often? Every day or every week."
+       }
+      },
+      {
+       "name": "A time that is not a time",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-10"
+         }
+        }
+       ],
+       "when": {
+        "command": "Choose reminders",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "howOften": "every week",
+         "day": "Sunday",
+         "time": "25:00",
+         "timeZone": "Europe/Stockholm"
+        }
+       },
+       "then": {
+        "rejected": "What time? Like 19:00."
+       }
+      },
+      {
+       "name": "A time zone nobody lives in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-10"
+         }
+        }
+       ],
+       "when": {
+        "command": "Choose reminders",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "howOften": "every week",
+         "day": "Sunday",
+         "time": "19:00",
+         "timeZone": "Mars/Base"
+        }
+       },
+       "then": {
+        "rejected": "Couldn't tell which time zone you're in"
+       }
+      },
+      {
+       "name": "Nothing left to be reminded of",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-10"
+         }
+        },
+        {
+         "event": "Marked completed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-03-01"
+         }
+        }
+       ],
+       "when": {
+        "command": "Choose reminders",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "howOften": "every week",
+         "day": "Sunday",
+         "time": "19:00",
+         "timeZone": "Europe/Stockholm"
+        }
+       },
+       "then": {
+        "rejected": "You've already completed it"
+       }
+      },
+      {
+       "name": "Reminders for something that isn't there",
+       "mustHave": true,
+       "when": {
+        "command": "Choose reminders",
+        "values": {
+         "checkId": "nope",
+         "personId": "p1",
+         "howOften": "every week",
+         "day": "Sunday",
+         "time": "19:00",
+         "timeZone": "Europe/Stockholm"
+        }
+       },
+       "then": {
+        "rejected": "No such interest check"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Make a commitment",
+   "slices": [
+    {
+     "ref": "S7",
+     "name": "Commit",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Commitment page"
+     },
+     "command": {
+      "name": "Commit",
+      "fields": [
+       "checkId",
+       "on",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Committed",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "The commitment has closed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Commitment started",
+         "values": {
+          "checkId": "run",
+          "title": "Run 5 km before summer",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        },
+        {
+         "event": "Interest check closed",
+         "values": {
+          "checkId": "run",
+          "on": "2027-01-10"
+         }
+        }
+       ],
+       "when": {
+        "command": "Commit",
+        "values": {
+         "checkId": "run",
+         "personId": "p1",
+         "on": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "This commitment has closed"
+       }
+      },
+      {
+       "name": "Committing needs a valid person id",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Commitment started",
+         "values": {
+          "checkId": "run",
+          "title": "Run 5 km before summer",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Commit",
+        "values": {
+         "checkId": "run",
+         "personId": "a b",
+         "on": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "invalid personId"
+       }
+      },
+      {
+       "name": "Committing to nothing",
+       "mustHave": true,
+       "when": {
+        "command": "Commit",
+        "values": {
+         "checkId": "run",
+         "personId": "p1",
+         "on": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "No such interest check"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S8",
+     "name": "Change my mind",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Commitment page"
+     },
+     "command": {
+      "name": "Drop my commitment",
+      "fields": [
+       "checkId",
+       "on",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Commitment dropped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Dropping out of nothing",
+       "mustHave": true,
+       "when": {
+        "command": "Drop my commitment",
+        "values": {
+         "checkId": "nope",
+         "personId": "p1",
+         "on": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "No such interest check"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S9",
+     "name": "Start a commitment",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Start page"
+     },
+     "command": {
+      "name": "Start a commitment",
+      "fields": [
+       "checkId",
+       "closesOn",
+       "goal",
+       "ownerKey",
+       "pitch",
+       "title",
+       "today"
+      ]
+     },
+     "events": [
+      {
+       "name": "Commitment started",
+       "fields": [
+        "checkId",
+        "goal",
+        "title"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "A commitment needs a goal",
+       "mustHave": true,
+       "when": {
+        "command": "Start a commitment",
+        "values": {
+         "checkId": "run",
+         "title": "Run",
+         "goal": 0,
+         "ownerKey": "k1",
+         "today": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "How many people would make it worth doing? Between 1 and 100000."
+       }
+      },
+      {
+       "name": "That id is taken",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "bbq",
+          "title": "Barbecue on Saturday",
+          "goal": 8,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Start a commitment",
+        "values": {
+         "checkId": "bbq",
+         "title": "Run",
+         "goal": 10,
+         "ownerKey": "k1",
+         "today": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "This commitment already exists"
+       }
+      },
+      {
+       "name": "A commitment's id with odd characters",
+       "mustHave": true,
+       "when": {
+        "command": "Start a commitment",
+        "values": {
+         "checkId": "run/1",
+         "title": "Run",
+         "goal": 10,
+         "ownerKey": "k1",
+         "today": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "invalid checkId"
+       }
+      },
+      {
+       "name": "A commitment's title can't be longer than 120 characters",
+       "mustHave": true,
+       "when": {
+        "command": "Start a commitment",
+        "values": {
+         "checkId": "run",
+         "title": "(121 characters)",
+         "goal": 10,
+         "ownerKey": "k1",
+         "today": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "The title must be 120 characters or fewer"
+       }
+      },
+      {
+       "name": "A commitment's pitch can't be longer than 1000 characters",
+       "mustHave": true,
+       "when": {
+        "command": "Start a commitment",
+        "values": {
+         "checkId": "run",
+         "title": "Run",
+         "pitch": "(1001 characters)",
+         "goal": 10,
+         "ownerKey": "k1",
+         "today": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "The pitch must be 1000 characters or fewer"
+       }
+      },
+      {
+       "name": "A commitment's closing date must look like 2026-12-31",
+       "mustHave": true,
+       "when": {
+        "command": "Start a commitment",
+        "values": {
+         "checkId": "run",
+         "title": "Run",
+         "goal": 10,
+         "closesOn": "31 December",
+         "ownerKey": "k1",
+         "today": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "The closing date must look like 2026-12-31"
+       }
+      },
+      {
+       "name": "A commitment can't close in the past",
+       "mustHave": true,
+       "when": {
+        "command": "Start a commitment",
+        "values": {
+         "checkId": "run",
+         "title": "Run",
+         "goal": 10,
+         "closesOn": "2027-01-09",
+         "ownerKey": "k1",
+         "today": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "The closing date has already passed"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S10",
+     "name": "Turn an interest check into a commitment",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Owner page"
+     },
+     "command": {
+      "name": "Turn into a commitment",
+      "fields": [
+       "checkId",
+       "ownerKey",
+       "today"
+      ]
+     },
+     "events": [
+      {
+       "name": "Turned into a commitment",
+       "fields": [
+        "checkId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Only the owner can turn it",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Turn into a commitment",
+        "values": {
+         "checkId": "eve",
+         "ownerKey": "k2",
+         "today": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "Only the owner can do this"
+       }
+      },
+      {
+       "name": "A closed check stays as it is",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27,
+          "ownerKey": "k1"
+         }
+        },
+        {
+         "event": "Interest check closed",
+         "values": {
+          "checkId": "eve",
+          "on": "2027-01-10"
+         }
+        }
+       ],
+       "when": {
+        "command": "Turn into a commitment",
+        "values": {
+         "checkId": "eve",
+         "ownerKey": "k1",
+         "today": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "This interest check has closed"
+       }
+      },
+      {
+       "name": "No check to turn into one",
+       "mustHave": true,
+       "when": {
+        "command": "Turn into a commitment",
+        "values": {
+         "checkId": "nope",
+         "ownerKey": "k1",
+         "today": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "No such interest check"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "How it's going",
+   "slices": [
+    {
+     "ref": "S11",
+     "name": "Mark completed",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Commitment page"
+     },
+     "command": {
+      "name": "Mark completed",
+      "fields": [
+       "checkId",
+       "on",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Marked completed",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Completing something that isn't there",
+       "mustHave": true,
+       "when": {
+        "command": "Mark completed",
+        "values": {
+         "checkId": "nope",
+         "personId": "p1",
+         "on": "2027-03-01"
+        }
+       },
+       "then": {
+        "rejected": "No such interest check"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S12",
+     "name": "Mark on track",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "Commitment page"
+     },
+     "command": {
+      "name": "Mark on track",
+      "fields": [
+       "checkId",
+       "on",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Marked on track",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "On track with something that isn't there",
+       "mustHave": true,
+       "when": {
+        "command": "Mark on track",
+        "values": {
+         "checkId": "nope",
+         "personId": "p1",
+         "on": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "No such interest check"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Start an interest check",
+   "slices": [
+    {
+     "ref": "S13",
+     "name": "Start Interest Check",
+     "kind": "change",
+     "description": "The refusals this was built with. The happy case comes first, unchanged.",
+     "screen": {
+      "name": "New interest check"
+     },
+     "command": {
+      "name": "Start Interest Check",
+      "fields": [
+       "checkId",
+       "closesOn",
+       "goal",
+       "ownerKey",
+       "pitch",
+       "title",
+       "today"
+      ]
+     },
+     "events": [
+      {
+       "name": "Interest Check Started",
+       "fields": [
+        "checkId",
+        "closesOn?",
+        "goal",
+        "ownerKey",
+        "pitch",
+        "title"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "The title can't be longer than 120 characters",
+       "mustHave": true,
+       "when": {
+        "command": "Start Interest Check",
+        "values": {
+         "checkId": "c1",
+         "title": "(121 characters)",
+         "pitch": "Monthly games at the library",
+         "goal": 10,
+         "ownerKey": "k1",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "The title must be 120 characters or fewer"
+       }
+      },
+      {
+       "name": "The pitch can't be longer than 1000 characters",
+       "mustHave": true,
+       "when": {
+        "command": "Start Interest Check",
+        "values": {
+         "checkId": "c1",
+         "title": "Saturday board-game club",
+         "pitch": "(1001 characters)",
+         "goal": 10,
+         "ownerKey": "k1",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "The pitch must be 1000 characters or fewer"
+       }
+      },
+      {
+       "name": "The goal can't be above 100000",
+       "mustHave": true,
+       "when": {
+        "command": "Start Interest Check",
+        "values": {
+         "checkId": "c1",
+         "title": "Saturday board-game club",
+         "pitch": "Monthly games at the library",
+         "goal": 100001,
+         "ownerKey": "k1",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "How many people would make it worth doing? Between 1 and 100000."
+       }
+      },
+      {
+       "name": "A closing date must look like 2026-12-31",
+       "mustHave": true,
+       "when": {
+        "command": "Start Interest Check",
+        "values": {
+         "checkId": "c1",
+         "title": "Saturday board-game club",
+         "pitch": "Monthly games at the library",
+         "goal": 10,
+         "closesOn": "next friday",
+         "ownerKey": "k1",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "The closing date must look like 2026-12-31"
+       }
+      },
+      {
+       "name": "A check id with odd characters is refused",
+       "mustHave": true,
+       "when": {
+        "command": "Start Interest Check",
+        "values": {
+         "checkId": "../etc",
+         "title": "Saturday board-game club",
+         "pitch": "Monthly games at the library",
+         "goal": 10,
+         "ownerKey": "k1",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "invalid checkId"
+       }
+      },
+      {
+       "name": "Starting the same interest check twice is refused",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Start Interest Check",
+        "values": {
+         "checkId": "c1",
+         "title": "Saturday board-game club",
+         "pitch": "Monthly games at the library",
+         "goal": 10,
+         "ownerKey": "k1",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "This interest check already exists"
+       }
+      }
+     ]
+    }
+   ]
   }
  ]
 }
