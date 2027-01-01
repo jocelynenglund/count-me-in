@@ -112,6 +112,14 @@ def combine(app, export_dir, commit):
         pass
     except ValueError as e:
         warn(f'{app}: skipped seenOn.json ({e})')
+    # planCheck.json (what the build has that the plan doesn't) is written by scripts/plan-check.sh; the book shows it.
+    try:
+        with open(os.path.join(export_dir, 'planCheck.json'), encoding='utf-8') as fh:
+            doc['planCheck'] = json.load(fh)
+    except OSError:
+        pass
+    except ValueError as e:
+        warn(f'{app}: skipped planCheck.json ({e})')
     doc['files'] = entries
     scenarios = sum(len(e['scenarios']) for e in entries)
     return doc, scenarios

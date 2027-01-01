@@ -55,7 +55,7 @@ jobs:
       - name: Plan check (warns only)
         continue-on-error: true
         timeout-minutes: 5
-        run: scripts/plan-check.sh
+        run: scripts/plan-check.sh "$RUNNER_TEMP/gwt-api"   # into the API's build book too
 
       # The screens of this same commit, observed against the API's routes: which screen draws each
       # view and taps each command. They go into the API's build book as usedBy + seenOn.
