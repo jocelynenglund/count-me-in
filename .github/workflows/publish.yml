@@ -51,6 +51,12 @@ jobs:
           GWT_EXPORT: ${{ runner.temp }}/gwt-api
         run: dotnet test tests/CountMeIn.Tests
 
+      # Rules in the code that the plan (docs/plan.json) doesn't ask for: a warning and a list, never a stop.
+      - name: Plan check (warns only)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: scripts/plan-check.sh
+
       # The screens of this same commit, observed against the API's routes: which screen draws each
       # view and taps each command. They go into the API's build book as usedBy + seenOn.
       - name: Screens pass (observe the screens, check them against the API)

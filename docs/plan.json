@@ -1,0 +1,5910 @@
+{
+ "format": "event-book-model",
+ "version": 1,
+ "name": "Count me in, all plans",
+ "description": "Measure interest in an idea before doing it: share a pitch with a goal (\"10 people\"), people tap Count me in, you watch the count and how fast it grows.",
+ "chapters": [
+  {
+   "name": "Start an interest check",
+   "slices": [
+    {
+     "ref": "S1",
+     "name": "Start Interest Check",
+     "kind": "change",
+     "description": "You write the idea and how many people would make it worth doing. You get a link to share and a private owner link.",
+     "refined": true,
+     "screen": {
+      "name": "New interest check"
+     },
+     "command": {
+      "name": "Start Interest Check",
+      "fields": [
+       "checkId",
+       "closesOn?",
+       "goal",
+       "ownerKey",
+       "pitch",
+       "title"
+      ]
+     },
+     "events": [
+      {
+       "name": "Interest Check Started",
+       "fields": [
+        "checkId",
+        "closesOn?",
+        "goal",
+        "ownerKey",
+        "pitch",
+        "title"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Starting an interest check",
+       "mustHave": true,
+       "when": {
+        "command": "Start Interest Check",
+        "values": {
+         "checkId": "c1",
+         "title": "Saturday board-game club",
+         "pitch": "Monthly games at the library",
+         "goal": 10,
+         "ownerKey": "k1"
+        }
+       },
+       "then": {
+        "event": "Interest Check Started",
+        "values": {
+         "checkId": "c1",
+         "title": "Saturday board-game club",
+         "goal": 10
+        }
+       }
+      },
+      {
+       "name": "An interest check needs a title",
+       "mustHave": true,
+       "when": {
+        "command": "Start Interest Check",
+        "values": {
+         "checkId": "c1",
+         "title": " ",
+         "goal": 10
+        }
+       },
+       "then": {
+        "rejected": "What's the idea called?"
+       }
+      },
+      {
+       "name": "The goal is at least 1",
+       "mustHave": true,
+       "when": {
+        "command": "Start Interest Check",
+        "values": {
+         "checkId": "c1",
+         "title": "Board games",
+         "goal": 0
+        }
+       },
+       "then": {
+        "rejected": "How many people would make it worth doing? At least 1."
+       }
+      },
+      {
+       "name": "A closing date in the past is refused",
+       "when": {
+        "command": "Start Interest Check",
+        "values": {
+         "checkId": "c1",
+         "title": "Board games",
+         "goal": 10,
+         "closesOn": "2026-11-01",
+         "today": "2026-11-04"
+        }
+       },
+       "then": {
+        "rejected": "The closing date has already passed"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S2",
+     "name": "My Interest Checks",
+     "kind": "view",
+     "description": "On the start page: the checks started on this device (it keeps each one's private owner link), newest first, each with its title, how many are in against the goal, and whether it's still open. Tapping one opens its owner page. Nothing new is stored: the list comes from the owner links this device already has.",
+     "screen": {
+      "name": "New interest check"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started",
+       "fields": [
+        "checkId",
+        "closesOn?",
+        "goal",
+        "ownerKey",
+        "pitch",
+        "title"
+       ]
+      },
+      {
+       "name": "Interest Shown",
+       "fields": [
+        "checkId",
+        "email?",
+        "name",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest Withdrawn",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest Check Closed",
+       "fields": [
+        "checkId",
+        "on",
+        "ownerKey"
+       ]
+      }
+     ],
+     "view": {
+      "name": "My Interest Checks",
+      "fields": [
+       "checks[]"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Your checks, newest first",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "checkId": "c1",
+          "personId": "p1",
+          "name": "Ana"
+         }
+        },
+        {
+         "event": "Interest Check Closed",
+         "values": {
+          "checkId": "c1"
+         }
+        },
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c2",
+          "title": "Advent of Vibes",
+          "goal": 24
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "checkId": "c2",
+          "personId": "p2",
+          "name": "Ben"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "checkId": "c2",
+          "personId": "p3",
+          "name": "Dev"
+         }
+        }
+       ],
+       "then": {
+        "view": "My Interest Checks",
+        "values": {
+         "checks": [
+          {
+           "checkId": "c2",
+           "title": "Advent of Vibes",
+           "count": 2,
+           "goal": 24,
+           "open": true
+          },
+          {
+           "checkId": "c1",
+           "title": "Board games",
+           "count": 1,
+           "goal": 10,
+           "open": false
+          }
+         ]
+        }
+       }
+      },
+      {
+       "name": "None started here yet",
+       "mustHave": true,
+       "then": {
+        "view": "My Interest Checks",
+        "values": {
+         "checks": []
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Show interest",
+   "slices": [
+    {
+     "ref": "S3",
+     "name": "Pitch",
+     "kind": "view",
+     "description": "What visitors see: the idea, '7 of 10 interested' and a Count me in button. It shows closesOn; the page treats a check past its closing date as closed (the view has no clock).",
+     "screen": {
+      "name": "Pitch page"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started",
+       "fields": [
+        "checkId",
+        "closesOn?",
+        "goal",
+        "ownerKey",
+        "pitch",
+        "title"
+       ]
+      },
+      {
+       "name": "Interest Shown",
+       "fields": [
+        "checkId",
+        "email?",
+        "name",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest Withdrawn",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest Check Closed",
+       "fields": [
+        "checkId",
+        "on",
+        "ownerKey"
+       ]
+      }
+     ],
+     "view": {
+      "name": "Pitch",
+      "fields": [
+       "closesOn?",
+       "count",
+       "goal",
+       "goalReached",
+       "open",
+       "pitch",
+       "title"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "The pitch counts who's in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 3
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p2",
+          "name": "Ben"
+         }
+        },
+        {
+         "event": "Interest Withdrawn",
+         "values": {
+          "personId": "p1"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch",
+        "values": {
+         "title": "Board games",
+         "goal": 3,
+         "count": 1,
+         "goalReached": false,
+         "open": true
+        }
+       }
+      },
+      {
+       "name": "Reaching the goal",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 2
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p2",
+          "name": "Ben"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch",
+        "values": {
+         "count": 2,
+         "goalReached": true
+        }
+       }
+      },
+      {
+       "name": "A closed check shows as closed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "closesOn": "2026-11-10"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        },
+        {
+         "event": "Interest Check Closed",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch",
+        "values": {
+         "count": 1,
+         "open": false,
+         "closesOn": "2026-11-10"
+        }
+       }
+      },
+      {
+       "name": "The newest closing date counts",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "closesOn": "2026-11-28"
+         }
+        },
+        {
+         "event": "Closing Date Changed",
+         "values": {
+          "checkId": "c1",
+          "closesOn": "2026-12-05"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch",
+        "values": {
+         "title": "Board games",
+         "goal": 10,
+         "count": 0,
+         "goalReached": false,
+         "open": true,
+         "closesOn": "2026-12-05"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S4",
+     "name": "Count Me In",
+     "kind": "change",
+     "description": "Name only by default; email optional, to hear if it happens. personId is kept on the device so a second tap isn't a second person.",
+     "refined": true,
+     "screen": {
+      "name": "Pitch page"
+     },
+     "command": {
+      "name": "Count Me In",
+      "fields": [
+       "checkId",
+       "email?",
+       "name",
+       "on",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Interest Shown",
+       "fields": [
+        "checkId",
+        "email?",
+        "name",
+        "on",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Counting yourself in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        }
+       ],
+       "when": {
+        "command": "Count Me In",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "name": "Ana",
+         "on": "2026-11-04"
+        }
+       },
+       "then": {
+        "event": "Interest Shown",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "name": "Ana"
+        }
+       }
+      },
+      {
+       "name": "You need a name",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        }
+       ],
+       "when": {
+        "command": "Count Me In",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "name": ""
+        }
+       },
+       "then": {
+        "rejected": "What's your name?"
+       }
+      },
+      {
+       "name": "Counting in twice is refused",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "checkId": "c1",
+          "personId": "p1",
+          "name": "Ana"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count Me In",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "name": "Ana"
+        }
+       },
+       "then": {
+        "rejected": "You're already counted in"
+       }
+      },
+      {
+       "name": "Changed your mind, then back in",
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "checkId": "c1",
+          "personId": "p1",
+          "name": "Ana"
+         }
+        },
+        {
+         "event": "Interest Withdrawn",
+         "values": {
+          "checkId": "c1",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count Me In",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1",
+         "name": "Ana"
+        }
+       },
+       "then": {
+        "event": "Interest Shown",
+        "values": {
+         "personId": "p1"
+        }
+       }
+      },
+      {
+       "name": "A closed check takes no more interest",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Check Closed",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count Me In",
+        "values": {
+         "checkId": "c1",
+         "personId": "p2",
+         "name": "Ben"
+        }
+       },
+       "then": {
+        "rejected": "This interest check has closed"
+       }
+      },
+      {
+       "name": "No such interest check",
+       "mustHave": true,
+       "when": {
+        "command": "Count Me In",
+        "values": {
+         "checkId": "c9",
+         "personId": "p1",
+         "name": "Ana"
+        }
+       },
+       "then": {
+        "rejected": "No such interest check"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S5",
+     "name": "Change My Mind",
+     "kind": "change",
+     "refined": true,
+     "screen": {
+      "name": "Pitch page"
+     },
+     "command": {
+      "name": "Change My Mind",
+      "fields": [
+       "checkId",
+       "on",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Interest Withdrawn",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Changing your mind",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "checkId": "c1",
+          "personId": "p1",
+          "name": "Ana"
+         }
+        }
+       ],
+       "when": {
+        "command": "Change My Mind",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "event": "Interest Withdrawn",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1"
+        }
+       }
+      },
+      {
+       "name": "You can't take back what you never gave",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        }
+       ],
+       "when": {
+        "command": "Change My Mind",
+        "values": {
+         "checkId": "c1",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "rejected": "You're not counted in"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Watch it grow",
+   "slices": [
+    {
+     "ref": "S6",
+     "name": "How It's Going",
+     "kind": "view",
+     "description": "Owner only: the server shows it to the owner link (ownerKey), so the view itself is just the numbers. The count against the goal, sign-ups per day (the measuring part) and who's in. Goal reached is worked out here, not stored.",
+     "refined": true,
+     "screen": {
+      "name": "Owner page"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started",
+       "fields": [
+        "checkId",
+        "closesOn?",
+        "goal",
+        "ownerKey",
+        "pitch",
+        "title"
+       ]
+      },
+      {
+       "name": "Interest Shown",
+       "fields": [
+        "checkId",
+        "email?",
+        "name",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest Withdrawn",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest Check Closed",
+       "fields": [
+        "checkId",
+        "on",
+        "ownerKey"
+       ]
+      }
+     ],
+     "view": {
+      "name": "How It's Going",
+      "fields": [
+       "byDay[]",
+       "count",
+       "goal",
+       "goalReached",
+       "people[]"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Interest per day, and who's in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana",
+          "on": "2026-11-04"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p2",
+          "name": "Ben",
+          "on": "2026-11-04"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p3",
+          "name": "Dev",
+          "on": "2026-11-06"
+         }
+        },
+        {
+         "event": "Interest Withdrawn",
+         "values": {
+          "personId": "p2",
+          "on": "2026-11-07"
+         }
+        }
+       ],
+       "then": {
+        "view": "How It's Going",
+        "values": {
+         "count": 2,
+         "goal": 10,
+         "goalReached": false,
+         "byDay": [
+          {
+           "day": "2026-11-04",
+           "in": 2,
+           "out": 0
+          },
+          {
+           "day": "2026-11-06",
+           "in": 1,
+           "out": 0
+          },
+          {
+           "day": "2026-11-07",
+           "in": 0,
+           "out": 1
+          }
+         ],
+         "people": [
+          "Ana",
+          "Dev"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S7",
+     "name": "Close Interest Check",
+     "kind": "change",
+     "description": "Stops new sign-ups. A closing date closes it too, worked out in the views from closesOn.",
+     "refined": true,
+     "screen": {
+      "name": "Owner page"
+     },
+     "command": {
+      "name": "Close Interest Check",
+      "fields": [
+       "checkId",
+       "on",
+       "ownerKey"
+      ]
+     },
+     "events": [
+      {
+       "name": "Interest Check Closed",
+       "fields": [
+        "checkId",
+        "on",
+        "ownerKey"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Closing an interest check",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Close Interest Check",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1"
+        }
+       },
+       "then": {
+        "event": "Interest Check Closed",
+        "values": {
+         "checkId": "c1"
+        }
+       }
+      },
+      {
+       "name": "Only the owner can close it",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Close Interest Check",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "wrong"
+        }
+       },
+       "then": {
+        "rejected": "Only the owner can close this"
+       }
+      },
+      {
+       "name": "Closing twice is refused",
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        },
+        {
+         "event": "Interest Check Closed",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Close Interest Check",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1"
+        }
+       },
+       "then": {
+        "rejected": "It's already closed"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S8",
+     "name": "Change Closing Date",
+     "kind": "change",
+     "description": "The owner moves the deadline, or removes it. Moving a date that has already passed reopens the check: that's the point when a deadline slipped by. A check the owner closed with Close it stays closed. Pitch and How It's Going use the newest date.",
+     "screen": {
+      "name": "Owner page"
+     },
+     "command": {
+      "name": "Change Closing Date",
+      "fields": [
+       "checkId",
+       "closesOn?",
+       "ownerKey",
+       "today"
+      ]
+     },
+     "events": [
+      {
+       "name": "Closing Date Changed",
+       "fields": [
+        "checkId",
+        "closesOn?",
+        "ownerKey",
+        "today"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "The owner moves the deadline",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "ownerKey": "k1",
+          "closesOn": "2026-11-28"
+         }
+        }
+       ],
+       "when": {
+        "command": "Change Closing Date",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1",
+         "closesOn": "2026-11-30",
+         "today": "2026-11-20"
+        }
+       },
+       "then": {
+        "event": "Closing Date Changed",
+        "values": {
+         "checkId": "c1",
+         "closesOn": "2026-11-30"
+        }
+       }
+      },
+      {
+       "name": "A deadline that passed can still move, and the check opens again",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "ownerKey": "k1",
+          "closesOn": "2026-11-28"
+         }
+        }
+       ],
+       "when": {
+        "command": "Change Closing Date",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1",
+         "closesOn": "2026-12-05",
+         "today": "2026-11-29"
+        }
+       },
+       "then": {
+        "event": "Closing Date Changed",
+        "values": {
+         "checkId": "c1",
+         "closesOn": "2026-12-05"
+        }
+       }
+      },
+      {
+       "name": "No deadline at all",
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "ownerKey": "k1",
+          "closesOn": "2026-11-28"
+         }
+        }
+       ],
+       "when": {
+        "command": "Change Closing Date",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1",
+         "today": "2026-11-20"
+        }
+       },
+       "then": {
+        "event": "Closing Date Changed",
+        "values": {
+         "checkId": "c1"
+        }
+       }
+      },
+      {
+       "name": "Only the owner can change the date",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Change Closing Date",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "someone-else",
+         "closesOn": "2026-11-30",
+         "today": "2026-11-20"
+        }
+       },
+       "then": {
+        "rejected": "Only the person who started it can change its date."
+       }
+      },
+      {
+       "name": "Not a date in the past",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Change Closing Date",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1",
+         "closesOn": "2026-11-19",
+         "today": "2026-11-20"
+        }
+       },
+       "then": {
+        "rejected": "Pick a date from today on."
+       }
+      },
+      {
+       "name": "A check you closed stays closed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "ownerKey": "k1"
+         }
+        },
+        {
+         "event": "Interest Check Closed",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Change Closing Date",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1",
+         "closesOn": "2026-11-30",
+         "today": "2026-11-20"
+        }
+       },
+       "then": {
+        "rejected": "You closed this one."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Pick a look",
+   "slices": [
+    {
+     "ref": "S9",
+     "name": "Choose Theme",
+     "kind": "change",
+     "description": "The owner picks how the pitch looks: classic (the yellow) or christmas (red and cream). Right after starting, or any time later, so a check already started in yellow can turn Christmas. One theme for now; more are just a new name and its colours.",
+     "screen": {
+      "name": "Owner page"
+     },
+     "command": {
+      "name": "Choose Theme",
+      "fields": [
+       "checkId",
+       "ownerKey",
+       "theme"
+      ]
+     },
+     "events": [
+      {
+       "name": "Theme Chosen",
+       "fields": [
+        "checkId",
+        "ownerKey",
+        "theme"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "The owner turns it Christmas",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "ownerKey": "k1",
+          "title": "Advent of Vibes",
+          "goal": 24
+         }
+        }
+       ],
+       "when": {
+        "command": "Choose Theme",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1",
+         "theme": "christmas"
+        }
+       },
+       "then": {
+        "event": "Theme Chosen",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1",
+         "theme": "christmas"
+        }
+       }
+      },
+      {
+       "name": "Only the owner can change the look",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Choose Theme",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "someone-else",
+         "theme": "christmas"
+        }
+       },
+       "then": {
+        "rejected": "Only the person who started it can change its look."
+       }
+      },
+      {
+       "name": "Only the themes there are",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Choose Theme",
+        "values": {
+         "checkId": "c1",
+         "ownerKey": "k1",
+         "theme": "neon"
+        }
+       },
+       "then": {
+        "rejected": "Pick one of the themes."
+       }
+      },
+      {
+       "name": "No such check",
+       "when": {
+        "command": "Choose Theme",
+        "values": {
+         "checkId": "nope",
+         "ownerKey": "k1",
+         "theme": "christmas"
+        }
+       },
+       "then": {
+        "rejected": "There is no such interest check."
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S10",
+     "name": "Pitch Look",
+     "kind": "view",
+     "description": "Which look the pitch page and owner page use: classic until a theme is chosen, then the newest choice.",
+     "screen": {
+      "name": "Pitch page"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started",
+       "fields": [
+        "checkId",
+        "closesOn?",
+        "goal",
+        "ownerKey",
+        "pitch",
+        "title"
+       ]
+      },
+      {
+       "name": "Theme Chosen",
+       "fields": [
+        "checkId",
+        "ownerKey",
+        "theme"
+       ]
+      }
+     ],
+     "view": {
+      "name": "Pitch Look",
+      "fields": [
+       "checkId",
+       "theme"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Classic until a theme is chosen",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Look",
+        "values": {
+         "checkId": "c1",
+         "theme": "classic"
+        }
+       }
+      },
+      {
+       "name": "Christmas once chosen",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1"
+         }
+        },
+        {
+         "event": "Theme Chosen",
+         "values": {
+          "checkId": "c1",
+          "theme": "christmas"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Look",
+        "values": {
+         "checkId": "c1",
+         "theme": "christmas"
+        }
+       }
+      },
+      {
+       "name": "The newest choice wins",
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1"
+         }
+        },
+        {
+         "event": "Theme Chosen",
+         "values": {
+          "checkId": "c1",
+          "theme": "christmas"
+         }
+        },
+        {
+         "event": "Theme Chosen",
+         "values": {
+          "checkId": "c1",
+          "theme": "classic"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Look",
+        "values": {
+         "checkId": "c1",
+         "theme": "classic"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Start page, one view per part",
+   "slices": [
+    {
+     "ref": "S1",
+     "name": "Look choices",
+     "kind": "view",
+     "description": "The look picker's buttons: every theme there is, with the current look pressed. Two reads, one per picker (one view feeds one component): GET /views/look-choices (no check yet: classic pressed) feeds the start page's StartLookPicker (in the Start Interest Check slice: a preview until the check exists); GET /checks/{id}/views/look-choices feeds the owner page's LookPicker (in the Choose Theme slice).",
+     "refined": true,
+     "screen": {
+      "name": "Start and owner pages: the look picker"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started"
+      },
+      {
+       "name": "Theme Chosen"
+      }
+     ],
+     "view": {
+      "name": "Look Choices",
+      "fields": [
+       "choices[] (theme",
+       "label",
+       "picked)"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Before a check exists, classic is picked",
+       "mustHave": true,
+       "then": {
+        "view": "Look Choices",
+        "values": {
+         "choices": [
+          {
+           "theme": "classic",
+           "label": "Classic",
+           "picked": true
+          },
+          {
+           "theme": "christmas",
+           "label": "Christmas",
+           "picked": false
+          }
+         ]
+        }
+       }
+      },
+      {
+       "name": "A check's own look is picked",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Advent of Vibes",
+          "goal": 24
+         }
+        },
+        {
+         "event": "Theme Chosen",
+         "values": {
+          "checkId": "c1",
+          "theme": "christmas"
+         }
+        }
+       ],
+       "then": {
+        "view": "Look Choices",
+        "values": {
+         "choices": [
+          {
+           "theme": "classic",
+           "label": "Classic",
+           "picked": false
+          },
+          {
+           "theme": "christmas",
+           "label": "Christmas",
+           "picked": true
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S2",
+     "name": "My interest checks",
+     "kind": "view",
+     "description": "Moves plan S2 to the API. The device sends the owner links it holds (POST /views/my-interest-checks with [{checkId, ownerKey}]; keys never in a URL); checks whose key doesn't match are left out. open is false once closed OR past its closing date (the server's today). Newest first. The row's link is added on the device from the key it already has. Scenarios: read on 2026-11-09 with the links c1/k1 and c2/k2 (the wrong-key one sends c1/wrong; none-yet sends none).",
+     "refined": true,
+     "screen": {
+      "name": "New interest check: Your interest checks"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started"
+      },
+      {
+       "name": "Interest Shown"
+      },
+      {
+       "name": "Interest Withdrawn"
+      },
+      {
+       "name": "Interest Check Closed"
+      },
+      {
+       "name": "Closing Date Changed"
+      }
+     ],
+     "view": {
+      "name": "My Interest Checks",
+      "fields": [
+       "checks[] (checkId",
+       "count",
+       "goal",
+       "open)",
+       "title"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Your checks, newest first",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "checkId": "c1",
+          "personId": "p1",
+          "name": "Ana"
+         }
+        },
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c2",
+          "title": "Advent of Vibes",
+          "goal": 24,
+          "ownerKey": "k2"
+         }
+        }
+       ],
+       "then": {
+        "view": "My Interest Checks",
+        "values": {
+         "checks": [
+          {
+           "checkId": "c2",
+           "title": "Advent of Vibes",
+           "count": 0,
+           "goal": 24,
+           "open": true
+          },
+          {
+           "checkId": "c1",
+           "title": "Board games",
+           "count": 1,
+           "goal": 10,
+           "open": true
+          }
+         ]
+        }
+       }
+      },
+      {
+       "name": "None started here yet",
+       "mustHave": true,
+       "then": {
+        "view": "My Interest Checks",
+        "values": {
+         "checks": []
+        }
+       }
+      },
+      {
+       "name": "A passed closing date shows as closed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1",
+          "closesOn": "2026-11-08"
+         }
+        }
+       ],
+       "then": {
+        "view": "My Interest Checks",
+        "values": {
+         "checks": [
+          {
+           "checkId": "c1",
+           "title": "Board games",
+           "count": 0,
+           "goal": 10,
+           "open": false
+          }
+         ]
+        }
+       }
+      },
+      {
+       "name": "A link with the wrong key is left out",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "ownerKey": "k1"
+         }
+        }
+       ],
+       "then": {
+        "view": "My Interest Checks",
+        "values": {
+         "checks": []
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S3",
+     "name": "Start form",
+     "kind": "view",
+     "description": "What the empty form needs: the earliest closing date it offers (the server's today) and the goal it starts on (10). No events: it asks the server so the page has no clock of its own. Scenarios: read on 2026-11-09.",
+     "refined": true,
+     "screen": {
+      "name": "New interest check: the form"
+     },
+     "view": {
+      "name": "Start Form",
+      "fields": [
+       "defaultGoal",
+       "earliestClosingDate"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "An empty form starts from today and a goal of 10",
+       "mustHave": true,
+       "then": {
+        "view": "Start Form",
+        "values": {
+         "earliestClosingDate": "2026-11-09",
+         "defaultGoal": 10
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Pitch page, one view per part",
+   "slices": [
+    {
+     "ref": "S4",
+     "name": "Pitch card",
+     "kind": "view",
+     "description": "Replaces plan S3 Pitch for the top of the page: the title, the pitch text, the It's on banner or Closed tag, and 'Till 12 Nov' / 'Closed 12 Nov'. Closed means the owner closed it or the closing date has passed (server's today). Public: no names. Scenarios: read on 2026-11-09.",
+     "refined": true,
+     "screen": {
+      "name": "Pitch page: the idea, its status and closing date"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started"
+      },
+      {
+       "name": "Interest Shown"
+      },
+      {
+       "name": "Interest Withdrawn"
+      },
+      {
+       "name": "Interest Check Closed"
+      },
+      {
+       "name": "Closing Date Changed"
+      }
+     ],
+     "view": {
+      "name": "Pitch Card",
+      "fields": [
+       "closedByDate",
+       "closesOn?",
+       "pitch",
+       "status (open | reached | closed)",
+       "title"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "An open pitch",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "pitch": "Monthly games at the library",
+          "goal": 10,
+          "closesOn": "2026-11-30"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Card",
+        "values": {
+         "title": "Board games",
+         "pitch": "Monthly games at the library",
+         "status": "open",
+         "closesOn": "2026-11-30",
+         "closedByDate": false
+        }
+       }
+      },
+      {
+       "name": "Goal reached: it's on",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 1
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Card",
+        "values": {
+         "status": "reached"
+        }
+       }
+      },
+      {
+       "name": "The owner closed it",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Check Closed",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Card",
+        "values": {
+         "status": "closed",
+         "closedByDate": false
+        }
+       }
+      },
+      {
+       "name": "The closing date has passed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "closesOn": "2026-11-08"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Card",
+        "values": {
+         "status": "closed",
+         "closesOn": "2026-11-08",
+         "closedByDate": true
+        }
+       }
+      },
+      {
+       "name": "The newest closing date counts",
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "closesOn": "2026-11-08"
+         }
+        },
+        {
+         "event": "Closing Date Changed",
+         "values": {
+          "checkId": "c1",
+          "closesOn": "2026-12-05"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Card",
+        "values": {
+         "status": "open",
+         "closesOn": "2026-12-05",
+         "closedByDate": false
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S5",
+     "name": "Pitch count",
+     "kind": "view",
+     "description": "'7/10 in' (or 'were in' once closed) and the meter boxes. Public: no names. Closed includes a passed closing date. Scenarios: read on 2026-11-09.",
+     "refined": true,
+     "screen": {
+      "name": "Pitch page: the big number and the meter"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started"
+      },
+      {
+       "name": "Interest Shown"
+      },
+      {
+       "name": "Interest Withdrawn"
+      },
+      {
+       "name": "Interest Check Closed"
+      },
+      {
+       "name": "Closing Date Changed"
+      }
+     ],
+     "view": {
+      "name": "Pitch Count",
+      "fields": [
+       "count",
+       "goal",
+       "meterBoxes",
+       "meterOn",
+       "open"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "The count of who's in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 3
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p2",
+          "name": "Ben"
+         }
+        },
+        {
+         "event": "Interest Withdrawn",
+         "values": {
+          "personId": "p1"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Count",
+        "values": {
+         "count": 1,
+         "goal": 3,
+         "open": true
+        }
+       }
+      },
+      {
+       "name": "Closed: they were in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 3,
+          "closesOn": "2026-11-08"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Count",
+        "values": {
+         "count": 1,
+         "goal": 3,
+         "open": false
+        }
+       }
+      },
+      {
+       "name": "The meter: at most 10 boxes, filled in proportion",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Advent of Vibes",
+          "goal": 24
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p2",
+          "name": "Ben"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p3",
+          "name": "Dev"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Count",
+        "values": {
+         "count": 3,
+         "goal": 24,
+         "open": true,
+         "meterBoxes": 10,
+         "meterOn": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S6",
+     "name": "My place",
+     "kind": "view",
+     "description": "Am I counted in? The device's personId goes in X-Person-Id; the server finds its own events, so the page no longer hashes ids to find itself. in: 'You're in, Ana' with Take me off (the name comes from the server now, not localStorage). can-join: the form. closed: nothing to do (closed by the owner or by its date). Scenarios: read on 2026-11-09 as person p1.",
+     "refined": true,
+     "screen": {
+      "name": "Pitch page: Count me in form, or You're in"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started"
+      },
+      {
+       "name": "Interest Shown"
+      },
+      {
+       "name": "Interest Withdrawn"
+      },
+      {
+       "name": "Interest Check Closed"
+      },
+      {
+       "name": "Closing Date Changed"
+      }
+     ],
+     "view": {
+      "name": "My Place",
+      "fields": [
+       "name?",
+       "status (can-join | in | closed)"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Not in yet: you can count yourself in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        }
+       ],
+       "then": {
+        "view": "My Place",
+        "values": {
+         "status": "can-join"
+        }
+       }
+      },
+      {
+       "name": "You're in, by the name you gave",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        }
+       ],
+       "then": {
+        "view": "My Place",
+        "values": {
+         "status": "in",
+         "name": "Ana"
+        }
+       }
+      },
+      {
+       "name": "Someone else being in doesn't make you in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p2",
+          "name": "Ben"
+         }
+        }
+       ],
+       "then": {
+        "view": "My Place",
+        "values": {
+         "status": "can-join"
+        }
+       }
+      },
+      {
+       "name": "You took yourself off",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        },
+        {
+         "event": "Interest Withdrawn",
+         "values": {
+          "personId": "p1"
+         }
+        }
+       ],
+       "then": {
+        "view": "My Place",
+        "values": {
+         "status": "can-join"
+        }
+       }
+      },
+      {
+       "name": "Closed: nothing to do",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Check Closed",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "then": {
+        "view": "My Place",
+        "values": {
+         "status": "closed"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S7",
+     "name": "Pitch look",
+     "kind": "view",
+     "description": "Moves plan S10 to the API, unchanged: classic until a theme is chosen, then the newest choice. Feeds the PageTheme component (it sets the page's colours) on both pages.",
+     "refined": true,
+     "screen": {
+      "name": "Pitch and owner pages: the page's colours"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started"
+      },
+      {
+       "name": "Theme Chosen"
+      }
+     ],
+     "view": {
+      "name": "Pitch Look",
+      "fields": [
+       "checkId",
+       "theme"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Classic until a theme is chosen",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Look",
+        "values": {
+         "checkId": "c1",
+         "theme": "classic"
+        }
+       }
+      },
+      {
+       "name": "Christmas once chosen",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1"
+         }
+        },
+        {
+         "event": "Theme Chosen",
+         "values": {
+          "checkId": "c1",
+          "theme": "christmas"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Look",
+        "values": {
+         "checkId": "c1",
+         "theme": "christmas"
+        }
+       }
+      },
+      {
+       "name": "The newest choice wins",
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1"
+         }
+        },
+        {
+         "event": "Theme Chosen",
+         "values": {
+          "checkId": "c1",
+          "theme": "christmas"
+         }
+        },
+        {
+         "event": "Theme Chosen",
+         "values": {
+          "checkId": "c1",
+          "theme": "classic"
+         }
+        }
+       ],
+       "then": {
+        "view": "Pitch Look",
+        "values": {
+         "checkId": "c1",
+         "theme": "classic"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Owner page, one view per part",
+   "slices": [
+    {
+     "ref": "S8",
+     "name": "Owner progress",
+     "kind": "view",
+     "description": "Part of plan S6 How It's Going. Owner only (X-Owner-Key). Closed includes a passed closing date. Scenarios: read on 2026-11-09.",
+     "refined": true,
+     "screen": {
+      "name": "Owner page: the title, count, '3 to go' and the meter"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started"
+      },
+      {
+       "name": "Interest Shown"
+      },
+      {
+       "name": "Interest Withdrawn"
+      },
+      {
+       "name": "Interest Check Closed"
+      },
+      {
+       "name": "Closing Date Changed"
+      }
+     ],
+     "view": {
+      "name": "Owner Progress",
+      "fields": [
+       "closesOn?",
+       "count",
+       "goal",
+       "meterBoxes",
+       "meterOn",
+       "status (open | reached | closed)",
+       "title",
+       "toGo"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "How far it has come",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "closesOn": "2026-11-30"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p2",
+          "name": "Ben"
+         }
+        }
+       ],
+       "then": {
+        "view": "Owner Progress",
+        "values": {
+         "title": "Board games",
+         "count": 2,
+         "goal": 10,
+         "toGo": 8,
+         "status": "open",
+         "closesOn": "2026-11-30"
+        }
+       }
+      },
+      {
+       "name": "Goal reached",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 1
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana"
+         }
+        }
+       ],
+       "then": {
+        "view": "Owner Progress",
+        "values": {
+         "count": 1,
+         "goal": 1,
+         "toGo": 0,
+         "status": "reached"
+        }
+       }
+      },
+      {
+       "name": "Closed by its date",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "closesOn": "2026-11-08"
+         }
+        }
+       ],
+       "then": {
+        "view": "Owner Progress",
+        "values": {
+         "status": "closed",
+         "closesOn": "2026-11-08"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S9",
+     "name": "Sign-ups per day",
+     "kind": "view",
+     "description": "Part of plan S6. The last 7 days up to the server's today, empty days included, oldest first. Empty list until anyone has ever counted in (the chart isn't drawn). Owner only. Scenarios: read on 2026-11-09.",
+     "refined": true,
+     "screen": {
+      "name": "Owner page: the sign-ups per day chart"
+     },
+     "events": [
+      {
+       "name": "Interest Shown"
+      }
+     ],
+     "view": {
+      "name": "Sign-ups Per Day",
+      "fields": [
+       "days[] (day",
+       "in)"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "The last 7 days, empty days included",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana",
+          "on": "2026-11-05"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p2",
+          "name": "Ben",
+          "on": "2026-11-05"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p3",
+          "name": "Dev",
+          "on": "2026-11-09"
+         }
+        }
+       ],
+       "then": {
+        "view": "Sign-ups Per Day",
+        "values": {
+         "days": [
+          {
+           "day": "2026-11-03",
+           "in": 0
+          },
+          {
+           "day": "2026-11-04",
+           "in": 0
+          },
+          {
+           "day": "2026-11-05",
+           "in": 2
+          },
+          {
+           "day": "2026-11-06",
+           "in": 0
+          },
+          {
+           "day": "2026-11-07",
+           "in": 0
+          },
+          {
+           "day": "2026-11-08",
+           "in": 0
+          },
+          {
+           "day": "2026-11-09",
+           "in": 1
+          }
+         ]
+        }
+       }
+      },
+      {
+       "name": "Nobody yet: no chart",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        }
+       ],
+       "then": {
+        "view": "Sign-ups Per Day",
+        "values": {
+         "days": []
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S10",
+     "name": "Who's in",
+     "kind": "view",
+     "description": "Part of plan S6. Who's in now, in the order they came in, each with whether they left an email (the @). No addresses here. Owner only.",
+     "refined": true,
+     "screen": {
+      "name": "Owner page: the list of names"
+     },
+     "events": [
+      {
+       "name": "Interest Shown"
+      },
+      {
+       "name": "Interest Withdrawn"
+      }
+     ],
+     "view": {
+      "name": "Who's In",
+      "fields": [
+       "leftEmail)",
+       "people[] (name"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Who's in now, and who left an email",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana",
+          "email": "ana@example.com"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p2",
+          "name": "Ben"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p3",
+          "name": "Dev"
+         }
+        },
+        {
+         "event": "Interest Withdrawn",
+         "values": {
+          "personId": "p3"
+         }
+        }
+       ],
+       "then": {
+        "view": "Who's In",
+        "values": {
+         "people": [
+          {
+           "name": "Ana",
+           "leftEmail": true
+          },
+          {
+           "name": "Ben",
+           "leftEmail": false
+          }
+         ]
+        }
+       }
+      },
+      {
+       "name": "Nobody yet",
+       "mustHave": true,
+       "then": {
+        "view": "Who's In",
+        "values": {
+         "people": []
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S11",
+     "name": "Reachable people",
+     "kind": "view",
+     "description": "Who's in now and left an email, for Copy emails (pasted in Bcc). The only view with addresses. Owner only.",
+     "refined": true,
+     "screen": {
+      "name": "Owner page: Copy N emails"
+     },
+     "events": [
+      {
+       "name": "Interest Shown"
+      },
+      {
+       "name": "Interest Withdrawn"
+      }
+     ],
+     "view": {
+      "name": "Reachable People",
+      "fields": [
+       "email)",
+       "people[] (name"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Those in who want to hear",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana",
+          "email": "ana@example.com"
+         }
+        },
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p2",
+          "name": "Ben"
+         }
+        }
+       ],
+       "then": {
+        "view": "Reachable People",
+        "values": {
+         "people": [
+          {
+           "name": "Ana",
+           "email": "ana@example.com"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "name": "Someone who took themselves off isn't mailed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Shown",
+         "values": {
+          "personId": "p1",
+          "name": "Ana",
+          "email": "ana@example.com"
+         }
+        },
+        {
+         "event": "Interest Withdrawn",
+         "values": {
+          "personId": "p1"
+         }
+        }
+       ],
+       "then": {
+        "view": "Reachable People",
+        "values": {
+         "people": []
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S12",
+     "name": "Closing date",
+     "kind": "view",
+     "description": "The date field: the current closing date, whether it can still change (not after the owner closed it), and the earliest date to pick (the server's today). Owner only. Scenarios: read on 2026-11-09.",
+     "refined": true,
+     "screen": {
+      "name": "Owner page: the Closes field, Save date, No end date"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started"
+      },
+      {
+       "name": "Closing Date Changed"
+      },
+      {
+       "name": "Interest Check Closed"
+      }
+     ],
+     "view": {
+      "name": "Closing Date",
+      "fields": [
+       "canChange",
+       "closesOn?",
+       "earliest"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "The date can move, from today on",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "closesOn": "2026-11-30"
+         }
+        }
+       ],
+       "then": {
+        "view": "Closing Date",
+        "values": {
+         "closesOn": "2026-11-30",
+         "canChange": true,
+         "earliest": "2026-11-09"
+        }
+       }
+      },
+      {
+       "name": "The newest date is shown",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "closesOn": "2026-11-30"
+         }
+        },
+        {
+         "event": "Closing Date Changed",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "then": {
+        "view": "Closing Date",
+        "values": {
+         "canChange": true,
+         "earliest": "2026-11-09"
+        }
+       }
+      },
+      {
+       "name": "A check you closed can't change its date",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "closesOn": "2026-11-30"
+         }
+        },
+        {
+         "event": "Interest Check Closed",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "then": {
+        "view": "Closing Date",
+        "values": {
+         "closesOn": "2026-11-30",
+         "canChange": false
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S13",
+     "name": "Close state",
+     "kind": "view",
+     "description": "Whether to offer Close it. Owner only. Scenarios: read on 2026-11-09.",
+     "refined": true,
+     "screen": {
+      "name": "Owner page: Close it, or the Closed tag"
+     },
+     "events": [
+      {
+       "name": "Interest Check Started"
+      },
+      {
+       "name": "Interest Check Closed"
+      },
+      {
+       "name": "Closing Date Changed"
+      }
+     ],
+     "view": {
+      "name": "Close State",
+      "fields": [
+       "status (open | closed-by-owner | closed-by-date)"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Open: Close it is offered",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        }
+       ],
+       "then": {
+        "view": "Close State",
+        "values": {
+         "status": "open"
+        }
+       }
+      },
+      {
+       "name": "Closed by the owner",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Interest Check Closed",
+         "values": {
+          "checkId": "c1"
+         }
+        }
+       ],
+       "then": {
+        "view": "Close State",
+        "values": {
+         "status": "closed-by-owner"
+        }
+       }
+      },
+      {
+       "name": "Closed by its date",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest Check Started",
+         "values": {
+          "checkId": "c1",
+          "title": "Board games",
+          "goal": 10,
+          "closesOn": "2026-11-08"
+         }
+        }
+       ],
+       "then": {
+        "view": "Close State",
+        "values": {
+         "status": "closed-by-date"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Make a commitment",
+   "slices": [
+    {
+     "ref": "S1",
+     "name": "Start a commitment",
+     "kind": "change",
+     "description": "The start page asks which kind: see who's interested (as today), or commit to something together. Closing it, the closing date and the look work as they do today.",
+     "refined": true,
+     "screen": {
+      "name": "Start page"
+     },
+     "command": {
+      "name": "Start a commitment",
+      "fields": [
+       "checkId",
+       "goal",
+       "title"
+      ]
+     },
+     "events": [
+      {
+       "name": "Commitment started",
+       "fields": [
+        "checkId",
+        "goal",
+        "title"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "A resolution to share",
+       "mustHave": true,
+       "when": {
+        "command": "Start a commitment",
+        "values": {
+         "checkId": "run",
+         "title": "Run 5 km before summer",
+         "goal": 10
+        }
+       },
+       "then": {
+        "event": "Commitment started",
+        "values": {
+         "checkId": "run",
+         "title": "Run 5 km before summer",
+         "goal": 10
+        }
+       }
+      },
+      {
+       "name": "No title",
+       "mustHave": true,
+       "when": {
+        "command": "Start a commitment",
+        "values": {
+         "checkId": "run",
+         "goal": 10
+        }
+       },
+       "then": {
+        "rejected": "What's the idea called?"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S2",
+     "name": "Commit",
+     "kind": "change",
+     "description": "One tap: I commit. A name is optional and comes afterwards, as on the card today. Works the same on the card and on the full page.",
+     "refined": true,
+     "screen": {
+      "name": "Commitment page"
+     },
+     "command": {
+      "name": "Commit",
+      "fields": [
+       "checkId",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Committed",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "I commit",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Commitment started",
+         "values": {
+          "checkId": "run",
+          "title": "Run 5 km before summer",
+          "goal": 10
+         }
+        }
+       ],
+       "when": {
+        "command": "Commit",
+        "values": {
+         "checkId": "run",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "event": "Committed",
+        "values": {
+         "checkId": "run",
+         "personId": "p1"
+        }
+       }
+      },
+      {
+       "name": "Tapping twice counts once",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Commitment started",
+         "values": {
+          "checkId": "run",
+          "title": "Run 5 km before summer",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "run",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Commit",
+        "values": {
+         "checkId": "run",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "rejected": "You've already committed"
+       }
+      },
+      {
+       "name": "This one only asks who's interested",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "bbq",
+          "title": "Barbecue on Saturday",
+          "goal": 8
+         }
+        }
+       ],
+       "when": {
+        "command": "Commit",
+        "values": {
+         "checkId": "bbq",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "rejected": "This one only asks who's interested"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S3",
+     "name": "Change my mind",
+     "kind": "change",
+     "description": "Not any more. No reason asked. It also stops the reminders.",
+     "refined": true,
+     "screen": {
+      "name": "Commitment page"
+     },
+     "command": {
+      "name": "Drop my commitment",
+      "fields": [
+       "checkId",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Commitment dropped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Not any more",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "run",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Drop my commitment",
+        "values": {
+         "checkId": "run",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "event": "Commitment dropped",
+        "values": {
+         "checkId": "run",
+         "personId": "p1"
+        }
+       }
+      },
+      {
+       "name": "Never committed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Commitment started",
+         "values": {
+          "checkId": "run",
+          "title": "Run 5 km before summer",
+          "goal": 10
+         }
+        }
+       ],
+       "when": {
+        "command": "Drop my commitment",
+        "values": {
+         "checkId": "run",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "rejected": "You haven't committed"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S4",
+     "name": "Turn an interest check into a commitment",
+     "kind": "change",
+     "description": "Owner only. For Learn the EVE Stack in 2027, which started as an interest check. People already in tapped Count me in, not I commit, so nobody is committed for them: they stay interested, and the page asks them when they come back.",
+     "refined": true,
+     "screen": {
+      "name": "Owner page"
+     },
+     "command": {
+      "name": "Turn into a commitment",
+      "fields": [
+       "checkId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Turned into a commitment",
+       "fields": [
+        "checkId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "27 are interested, time to do it",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        }
+       ],
+       "when": {
+        "command": "Turn into a commitment",
+        "values": {
+         "checkId": "eve"
+        }
+       },
+       "then": {
+        "event": "Turned into a commitment",
+        "values": {
+         "checkId": "eve"
+        }
+       }
+      },
+      {
+       "name": "It already is one",
+       "given": [
+        {
+         "event": "Commitment started",
+         "values": {
+          "checkId": "run",
+          "title": "Run 5 km before summer",
+          "goal": 10
+         }
+        }
+       ],
+       "when": {
+        "command": "Turn into a commitment",
+        "values": {
+         "checkId": "run"
+        }
+       },
+       "then": {
+        "nothing": "It's already a commitment"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S5",
+     "name": "Have I committed",
+     "kind": "view",
+     "description": "Decides what the page and the card show you. Open: the button I commit. Interested: You were interested. Do you commit? with the same button. Committed: You've committed, and a way out.",
+     "refined": true,
+     "screen": {
+      "name": "Commitment page"
+     },
+     "events": [
+      {
+       "name": "Commitment started",
+       "fields": [
+        "checkId",
+        "goal",
+        "title"
+       ]
+      },
+      {
+       "name": "Interest shown",
+       "fields": [
+        "checkId",
+        "name",
+        "personId"
+       ]
+      },
+      {
+       "name": "Turned into a commitment",
+       "fields": [
+        "checkId"
+       ]
+      },
+      {
+       "name": "Committed",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      },
+      {
+       "name": "Commitment dropped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "view": {
+      "name": "My commitment",
+      "fields": [
+       "?checkId",
+       "?personId",
+       "status"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "New here",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Commitment started",
+         "values": {
+          "checkId": "run",
+          "title": "Run 5 km before summer",
+          "goal": 10
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is run, personId is p1"
+       },
+       "then": {
+        "view": "My commitment",
+        "values": {
+         "status": "open"
+        }
+       }
+      },
+      {
+       "name": "I counted in before it became a commitment",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Turned into a commitment",
+         "values": {
+          "checkId": "eve"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, personId is p1"
+       },
+       "then": {
+        "view": "My commitment",
+        "values": {
+         "status": "interested"
+        }
+       }
+      },
+      {
+       "name": "I committed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "run",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is run, personId is p1"
+       },
+       "then": {
+        "view": "My commitment",
+        "values": {
+         "status": "committed"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S6",
+     "name": "How many have committed",
+     "kind": "view",
+     "description": "What everyone sees: 1 of 27 committed, 2 more interested. Numbers only, never names. Interested only counts those who haven't committed yet, so nobody is counted twice.",
+     "refined": true,
+     "screen": {
+      "name": "Commitment page"
+     },
+     "events": [
+      {
+       "name": "Commitment started",
+       "fields": [
+        "checkId",
+        "goal",
+        "title"
+       ]
+      },
+      {
+       "name": "Interest check started",
+       "fields": [
+        "checkId",
+        "kind",
+        "title"
+       ]
+      },
+      {
+       "name": "Interest shown",
+       "fields": [
+        "checkId",
+        "name",
+        "personId"
+       ]
+      },
+      {
+       "name": "Turned into a commitment",
+       "fields": [
+        "checkId"
+       ]
+      },
+      {
+       "name": "Committed",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      },
+      {
+       "name": "Commitment dropped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "view": {
+      "name": "Commitment count",
+      "fields": [
+       "?checkId",
+       "committed",
+       "goal",
+       "interested"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Two committed, one dropped out",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Commitment started",
+         "values": {
+          "checkId": "run",
+          "title": "Run 5 km before summer",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "run",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "run",
+          "personId": "p2"
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "run",
+          "personId": "p3"
+         }
+        },
+        {
+         "event": "Commitment dropped",
+         "values": {
+          "checkId": "run",
+          "personId": "p3"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is run"
+       },
+       "then": {
+        "view": "Commitment count",
+        "values": {
+         "committed": 2,
+         "interested": 0,
+         "goal": 10
+        }
+       }
+      },
+      {
+       "name": "It was an interest check, one has committed so far",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p2"
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p3"
+         }
+        },
+        {
+         "event": "Turned into a commitment",
+         "values": {
+          "checkId": "eve"
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve"
+       },
+       "then": {
+        "view": "Commitment count",
+        "values": {
+         "committed": 1,
+         "interested": 2,
+         "goal": 27
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Remind me",
+   "description": "A browser notification that asks: completed, or on track? Build it after Mark on track, Mark completed and How I'm doing.",
+   "slices": [
+    {
+     "ref": "S7",
+     "name": "Choose reminders",
+     "kind": "change",
+     "description": "Browser notifications only: no email. Every day, or every week on a day you pick. Choosing again replaces the last choice. On the card, Remind me opens the full page, because browsers don't let a frame on another site ask for notifications. On iPhone the page must be on the home screen first. The phone's notification address is kept outside the events, so it can be deleted.",
+     "refined": true,
+     "screen": {
+      "name": "Remind me"
+     },
+     "command": {
+      "name": "Choose reminders",
+      "fields": [
+       "checkId",
+       "day",
+       "howOften",
+       "personId",
+       "time",
+       "timeZone"
+      ]
+     },
+     "events": [
+      {
+       "name": "Reminders chosen",
+       "fields": [
+        "checkId",
+        "day",
+        "howOften",
+        "personId",
+        "time",
+        "timeZone"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Every Sunday at 19:00",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Choose reminders",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "howOften": "every week",
+         "day": "Sunday",
+         "time": "19:00",
+         "timeZone": "Europe/Stockholm"
+        }
+       },
+       "then": {
+        "event": "Reminders chosen",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "howOften": "every week",
+         "day": "Sunday",
+         "time": "19:00",
+         "timeZone": "Europe/Stockholm"
+        }
+       }
+      },
+      {
+       "name": "Haven't committed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Choose reminders",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "howOften": "every week",
+         "day": "Sunday",
+         "time": "19:00",
+         "timeZone": "Europe/Stockholm"
+        }
+       },
+       "then": {
+        "rejected": "You haven't committed"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S8",
+     "name": "My reminders",
+     "kind": "view",
+     "refined": true,
+     "screen": {
+      "name": "Remind me"
+     },
+     "events": [
+      {
+       "name": "Reminders chosen",
+       "fields": [
+        "checkId",
+        "day",
+        "howOften",
+        "personId",
+        "time",
+        "timeZone"
+       ]
+      },
+      {
+       "name": "Reminders stopped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "view": {
+      "name": "My reminders",
+      "fields": [
+       "?checkId",
+       "day",
+       "howOften",
+       "?personId",
+       "time"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "What I chose last",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every day",
+          "time": "08:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        },
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every week",
+          "day": "Sunday",
+          "time": "19:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, personId is p1"
+       },
+       "then": {
+        "view": "My reminders",
+        "values": {
+         "howOften": "every week",
+         "day": "Sunday",
+         "time": "19:00"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S9",
+     "name": "Stop reminders",
+     "kind": "change",
+     "description": "Also deletes the phone's notification address. You stay committed.",
+     "refined": true,
+     "screen": {
+      "name": "Remind me"
+     },
+     "command": {
+      "name": "Stop reminders",
+      "fields": [
+       "checkId",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Reminders stopped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "No more reminders",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every day",
+          "time": "08:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        }
+       ],
+       "when": {
+        "command": "Stop reminders",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "event": "Reminders stopped",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       }
+      },
+      {
+       "name": "There were none",
+       "when": {
+        "command": "Stop reminders",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "nothing": "No reminders to stop"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S10",
+     "name": "Reminders to send",
+     "kind": "view",
+     "description": "The to-do list for the clock. date is today where the person lives. More than an hour late is skipped, so nobody gets an old reminder after a restart.",
+     "refined": true,
+     "events": [
+      {
+       "name": "Reminders chosen",
+       "fields": [
+        "checkId",
+        "day",
+        "howOften",
+        "personId",
+        "time",
+        "timeZone"
+       ]
+      },
+      {
+       "name": "Reminders stopped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      },
+      {
+       "name": "Commitment dropped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      },
+      {
+       "name": "Marked completed",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Reminder sent",
+       "fields": [
+        "checkId",
+        "date",
+        "personId"
+       ]
+      }
+     ],
+     "view": {
+      "name": "Reminders to send",
+      "fields": [
+       "checkId",
+       "?date",
+       "?now",
+       "personId"
+      ],
+      "list": true
+     },
+     "scenarios": [
+      {
+       "name": "It's Sunday 19:00",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every week",
+          "day": "Sunday",
+          "time": "19:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        }
+       ],
+       "when": {
+        "query": "now is 2027-01-03 19:00 in Stockholm"
+       },
+       "then": {
+        "view": "Reminders to send",
+        "rows": [
+         {
+          "checkId": "eve",
+          "personId": "p1",
+          "date": "2027-01-03"
+         }
+        ]
+       }
+      },
+      {
+       "name": "One minute too early",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every week",
+          "day": "Sunday",
+          "time": "19:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        }
+       ],
+       "when": {
+        "query": "now is 2027-01-03 18:59 in Stockholm"
+       },
+       "then": {
+        "view": "Reminders to send",
+        "rows": []
+       }
+      },
+      {
+       "name": "More than an hour late",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every week",
+          "day": "Sunday",
+          "time": "19:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        }
+       ],
+       "when": {
+        "query": "now is 2027-01-03 20:01 in Stockholm"
+       },
+       "then": {
+        "view": "Reminders to send",
+        "rows": []
+       }
+      },
+      {
+       "name": "Already sent today",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every week",
+          "day": "Sunday",
+          "time": "19:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        },
+        {
+         "event": "Reminder sent",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "date": "2027-01-03"
+         }
+        }
+       ],
+       "when": {
+        "query": "now is 2027-01-03 19:01 in Stockholm"
+       },
+       "then": {
+        "view": "Reminders to send",
+        "rows": []
+       }
+      },
+      {
+       "name": "Stopped",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every week",
+          "day": "Sunday",
+          "time": "19:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        },
+        {
+         "event": "Reminders stopped",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "query": "now is 2027-01-03 19:00 in Stockholm"
+       },
+       "then": {
+        "view": "Reminders to send",
+        "rows": []
+       }
+      },
+      {
+       "name": "Not any more",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every week",
+          "day": "Sunday",
+          "time": "19:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        },
+        {
+         "event": "Commitment dropped",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "query": "now is 2027-01-03 19:00 in Stockholm"
+       },
+       "then": {
+        "view": "Reminders to send",
+        "rows": []
+       }
+      },
+      {
+       "name": "Already completed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every week",
+          "day": "Sunday",
+          "time": "19:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        },
+        {
+         "event": "Marked completed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-02"
+         }
+        }
+       ],
+       "when": {
+        "query": "now is 2027-01-03 19:00 in Stockholm"
+       },
+       "then": {
+        "view": "Reminders to send",
+        "rows": []
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S11",
+     "name": "Send the reminder",
+     "kind": "automation",
+     "description": "A browser notification, nothing else: Have you completed it, or are you on track? Tapping it opens the page with the two answers ready: Completed and On track. Buttons on the notification itself are an extra, since not every browser shows them. Needs Mark on track, Mark completed and How I'm doing.",
+     "refined": true,
+     "command": {
+      "name": "Send reminder",
+      "fields": [
+       "checkId",
+       "date",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Reminders chosen",
+       "fields": [
+        "checkId",
+        "day",
+        "howOften",
+        "personId",
+        "time",
+        "timeZone"
+       ]
+      },
+      {
+       "name": "Reminder sent",
+       "fields": [
+        "checkId",
+        "date",
+        "personId"
+       ]
+      }
+     ],
+     "processor": {
+      "name": "Every minute",
+      "reads": [
+       "Reminders to send"
+      ],
+      "trigger": "Reminders chosen"
+     },
+     "scenarios": [
+      {
+       "name": "Sent",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every week",
+          "day": "Sunday",
+          "time": "19:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        }
+       ],
+       "when": {
+        "command": "Send reminder",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "date": "2027-01-03"
+        }
+       },
+       "then": {
+        "event": "Reminder sent",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "date": "2027-01-03"
+        }
+       }
+      },
+      {
+       "name": "Never twice the same day",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Reminders chosen",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "howOften": "every week",
+          "day": "Sunday",
+          "time": "19:00",
+          "timeZone": "Europe/Stockholm"
+         }
+        },
+        {
+         "event": "Reminder sent",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "date": "2027-01-03"
+         }
+        }
+       ],
+       "when": {
+        "command": "Send reminder",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "date": "2027-01-03"
+        }
+       },
+       "then": {
+        "nothing": "Already sent today"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "How it's going",
+   "description": "On track or completed. Remind me needs Mark on track, Mark completed and How I'm doing from this chapter: they are the reminder's two answers.",
+   "slices": [
+    {
+     "ref": "S12",
+     "name": "Mark on track",
+     "kind": "change",
+     "description": "Whenever you like, or as one of the reminder's two answers. Proposal: it counts for 7 days, then you're quiet again. Nobody is shown as behind.",
+     "refined": true,
+     "screen": {
+      "name": "Commitment page"
+     },
+     "command": {
+      "name": "Mark on track",
+      "fields": [
+       "checkId",
+       "on",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Marked on track",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Still on track",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Mark on track",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "on": "2027-01-10"
+        }
+       },
+       "then": {
+        "event": "Marked on track",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "on": "2027-01-10"
+        }
+       }
+      },
+      {
+       "name": "Haven't committed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Mark on track",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "on": "2027-01-10"
+        }
+       },
+       "then": {
+        "rejected": "You haven't committed"
+       }
+      },
+      {
+       "name": "Twice the same day",
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Marked on track",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-10"
+         }
+        }
+       ],
+       "when": {
+        "command": "Mark on track",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "on": "2027-01-10"
+        }
+       },
+       "then": {
+        "nothing": "Already marked today"
+       }
+      },
+      {
+       "name": "Already completed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Marked completed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-03-01"
+         }
+        }
+       ],
+       "when": {
+        "command": "Mark on track",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "on": "2027-03-08"
+        }
+       },
+       "then": {
+        "rejected": "You've already completed it"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S13",
+     "name": "Mark completed",
+     "kind": "change",
+     "description": "You decide yourself when it's completed, also when it has several steps, like the four courses. You stay counted, and the reminders stop. One of the reminder's two answers.",
+     "refined": true,
+     "screen": {
+      "name": "Commitment page"
+     },
+     "command": {
+      "name": "Mark completed",
+      "fields": [
+       "checkId",
+       "on",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Marked completed",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "I did it",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Mark completed",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "on": "2027-03-01"
+        }
+       },
+       "then": {
+        "event": "Marked completed",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "on": "2027-03-01"
+        }
+       }
+      },
+      {
+       "name": "Haven't committed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Mark completed",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "on": "2027-03-01"
+        }
+       },
+       "then": {
+        "rejected": "You haven't committed"
+       }
+      },
+      {
+       "name": "Completed twice",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Marked completed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-03-01"
+         }
+        }
+       ],
+       "when": {
+        "command": "Mark completed",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "on": "2027-03-02"
+        }
+       },
+       "then": {
+        "rejected": "You've already completed it"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S14",
+     "name": "How I'm doing",
+     "kind": "view",
+     "description": "Quiet: the question Have you completed it, or are you on track? with the buttons Completed and On track. On track: On track, and the button Completed. Completed: You completed it. The reminder opens the page here.",
+     "refined": true,
+     "screen": {
+      "name": "Commitment page"
+     },
+     "events": [
+      {
+       "name": "Committed",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      },
+      {
+       "name": "Marked on track",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Marked completed",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Commitment dropped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "view": {
+      "name": "My progress",
+      "fields": [
+       "?checkId",
+       "?personId",
+       "progress",
+       "?today"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Said nothing yet",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, personId is p1, today is 2027-01-10"
+       },
+       "then": {
+        "view": "My progress",
+        "values": {
+         "progress": "quiet"
+        }
+       }
+      },
+      {
+       "name": "On track this week",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Marked on track",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-10"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, personId is p1, today is 2027-01-16"
+       },
+       "then": {
+        "view": "My progress",
+        "values": {
+         "progress": "on track"
+        }
+       }
+      },
+      {
+       "name": "A week later: quiet, not behind",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Marked on track",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-10"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, personId is p1, today is 2027-01-17"
+       },
+       "then": {
+        "view": "My progress",
+        "values": {
+         "progress": "quiet"
+        }
+       }
+      },
+      {
+       "name": "Completed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Marked completed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-03-01"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, personId is p1, today is 2027-06-01"
+       },
+       "then": {
+        "view": "My progress",
+        "values": {
+         "progress": "completed"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S15",
+     "name": "How we're doing together",
+     "kind": "view",
+     "description": "Beside the count, for everyone: 1 on track, 1 completed. The quiet ones aren't mentioned. No names. The reminders don't need this one.",
+     "refined": true,
+     "screen": {
+      "name": "Commitment page"
+     },
+     "events": [
+      {
+       "name": "Committed",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      },
+      {
+       "name": "Marked on track",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Marked completed",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Commitment dropped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "view": {
+      "name": "Progress together",
+      "fields": [
+       "?checkId",
+       "completed",
+       "onTrack",
+       "?today"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "One on track, one completed, one quiet",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p2"
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p3"
+         }
+        },
+        {
+         "event": "Marked on track",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-10"
+         }
+        },
+        {
+         "event": "Marked completed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p2",
+          "on": "2027-01-09"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, today is 2027-01-10"
+       },
+       "then": {
+        "view": "Progress together",
+        "values": {
+         "onTrack": 1,
+         "completed": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S16",
+     "name": "Who has committed",
+     "kind": "view",
+     "description": "Owner only. Quiet people show without a word beside their name. Without a name you're Someone, as today. The reminders don't need this one.",
+     "refined": true,
+     "screen": {
+      "name": "Owner page"
+     },
+     "events": [
+      {
+       "name": "Committed",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      },
+      {
+       "name": "Name added",
+       "fields": [
+        "checkId",
+        "name",
+        "personId"
+       ]
+      },
+      {
+       "name": "Marked on track",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Marked completed",
+       "fields": [
+        "checkId",
+        "on",
+        "personId"
+       ]
+      },
+      {
+       "name": "Commitment dropped",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "view": {
+      "name": "Who has committed",
+      "fields": [
+       "?checkId",
+       "name",
+       "progress",
+       "?today"
+      ],
+      "list": true
+     },
+     "scenarios": [
+      {
+       "name": "Ann is on track, someone is quiet",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Name added",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "name": "Ann"
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "checkId": "eve",
+          "personId": "p2"
+         }
+        },
+        {
+         "event": "Marked on track",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "on": "2027-01-10"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, today is 2027-01-10"
+       },
+       "then": {
+        "view": "Who has committed",
+        "rows": [
+         {
+          "name": "Ann",
+          "progress": "on track"
+         },
+         {
+          "name": "Someone",
+          "progress": "quiet"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Show interest",
+   "slices": [
+    {
+     "ref": "S1",
+     "name": "How many are in",
+     "kind": "view",
+     "description": "The number against the goal and a row of heads. The same view the pitch page uses. When the check is closed it says how many were in.",
+     "screen": {
+      "name": "Check in a frame"
+     },
+     "events": [
+      {
+       "name": "Interest check started"
+      },
+      {
+       "name": "Interest shown",
+       "fields": [
+        "checkId",
+        "email?",
+        "name",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest withdrawn",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest check closed"
+      }
+     ],
+     "view": {
+      "name": "Pitch count",
+      "fields": [
+       "?checkId",
+       "count",
+       "goal",
+       "open"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "Two are in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "name": "Ann"
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p2",
+          "name": "Bo"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve"
+       },
+       "then": {
+        "view": "Pitch count",
+        "values": {
+         "count": 2,
+         "goal": 27,
+         "open": true
+        }
+       }
+      },
+      {
+       "name": "Closed",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "name": "Ann"
+         }
+        },
+        {
+         "event": "Interest check closed",
+         "values": {
+          "checkId": "eve"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve"
+       },
+       "then": {
+        "view": "Pitch count",
+        "values": {
+         "count": 1,
+         "goal": 27,
+         "open": false
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S2",
+     "name": "Am I in",
+     "kind": "view",
+     "description": "Decides what the frame shows: the Count me in button; You're in with a small box for your name; You're in, Ann; or nothing once it's closed. On itsybit.se pages the frame knows you from countmein.itsybit.se and the other way round. On other sites browsers keep that apart.",
+     "screen": {
+      "name": "Check in a frame"
+     },
+     "events": [
+      {
+       "name": "Interest check started"
+      },
+      {
+       "name": "Interest shown",
+       "fields": [
+        "checkId",
+        "email?",
+        "name",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest withdrawn",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest check closed"
+      }
+     ],
+     "view": {
+      "name": "My place",
+      "fields": [
+       "?checkId",
+       "name",
+       "?personId",
+       "status"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "New here: the form",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, personId is p1"
+       },
+       "then": {
+        "view": "My place",
+        "values": {
+         "status": "can-join"
+        }
+       }
+      },
+      {
+       "name": "Counted in earlier on the pitch page",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "name": "Ann"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, personId is p1"
+       },
+       "then": {
+        "view": "My place",
+        "values": {
+         "status": "in",
+         "name": "Ann"
+        }
+       }
+      },
+      {
+       "name": "Closed: no form",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest check closed",
+         "values": {
+          "checkId": "eve"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, personId is p1"
+       },
+       "then": {
+        "view": "My place",
+        "values": {
+         "status": "closed"
+        }
+       }
+      },
+      {
+       "name": "In, no name yet: the small box for a name",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve, personId is p1"
+       },
+       "then": {
+        "view": "My place",
+        "values": {
+         "status": "in"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S3",
+     "name": "Change my mind in the frame",
+     "kind": "change",
+     "screen": {
+      "name": "Check in a frame"
+     },
+     "command": {
+      "name": "Change my mind",
+      "fields": [
+       "checkId",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Interest withdrawn",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Take me off",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "name": "Ann"
+         }
+        }
+       ],
+       "when": {
+        "command": "Change my mind",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "event": "Interest withdrawn",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       }
+      },
+      {
+       "name": "Not in",
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        }
+       ],
+       "when": {
+        "command": "Change my mind",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "rejected": "You're not counted in"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S4",
+     "name": "Count me in with one tap",
+     "kind": "change",
+     "description": "You see how many are signed up, you tap, and you're in. No name asked first. The full pitch page still asks for a name.",
+     "screen": {
+      "name": "Check in a frame"
+     },
+     "command": {
+      "name": "Count me in with one tap",
+      "fields": [
+       "checkId",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Interest shown",
+       "fields": [
+        "checkId",
+        "email?",
+        "name",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "One tap and you're in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        }
+       ],
+       "when": {
+        "command": "Count me in with one tap",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "event": "Interest shown",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       }
+      },
+      {
+       "name": "It closed while the page was open",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest check closed",
+         "values": {
+          "checkId": "eve"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count me in with one tap",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "rejected": "This interest check has closed"
+       }
+      },
+      {
+       "name": "Tapping twice counts once",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Count me in with one tap",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "rejected": "You're already counted in"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S5",
+     "name": "Add my name",
+     "kind": "change",
+     "description": "After the tap the frame says You're in, with a small box: your name, if you like. Only the owner sees names. Once it's saved the box goes away and the frame says You're in, Ann.",
+     "screen": {
+      "name": "Check in a frame"
+     },
+     "command": {
+      "name": "Add my name",
+      "fields": [
+       "checkId",
+       "name",
+       "personId"
+      ]
+     },
+     "events": [
+      {
+       "name": "Name added",
+       "fields": [
+        "checkId",
+        "name",
+        "personId"
+       ]
+      }
+     ],
+     "scenarios": [
+      {
+       "name": "Ann adds her name",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Add my name",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "name": "Ann"
+        }
+       },
+       "then": {
+        "event": "Name added",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "name": "Ann"
+        }
+       }
+      },
+      {
+       "name": "Saved with the box empty",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        }
+       ],
+       "when": {
+        "command": "Add my name",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1"
+        }
+       },
+       "then": {
+        "rejected": "What's your name?"
+       }
+      },
+      {
+       "name": "Not counted in",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest check started",
+         "values": {
+          "checkId": "eve",
+          "title": "Learn the EVE Stack in 2027",
+          "goal": 27
+         }
+        }
+       ],
+       "when": {
+        "command": "Add my name",
+        "values": {
+         "checkId": "eve",
+         "personId": "p1",
+         "name": "Ann"
+        }
+       },
+       "then": {
+        "rejected": "You're not counted in"
+       }
+      }
+     ]
+    },
+    {
+     "ref": "S6",
+     "name": "Who's in, with and without a name",
+     "kind": "view",
+     "description": "The dashboard list. People who gave no name are Someone, so the list still adds up to the count.",
+     "screen": {
+      "name": "Owner page"
+     },
+     "events": [
+      {
+       "name": "Interest shown",
+       "fields": [
+        "checkId",
+        "email?",
+        "name",
+        "personId"
+       ]
+      },
+      {
+       "name": "Name added",
+       "fields": [
+        "checkId",
+        "name",
+        "personId"
+       ]
+      },
+      {
+       "name": "Interest withdrawn",
+       "fields": [
+        "checkId",
+        "personId"
+       ]
+      }
+     ],
+     "view": {
+      "name": "Who's in",
+      "fields": [
+       "?checkId",
+       "leftEmail",
+       "name"
+      ],
+      "list": true
+     },
+     "scenarios": [
+      {
+       "name": "Ann gave a name, one person didn't",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1"
+         }
+        },
+        {
+         "event": "Name added",
+         "values": {
+          "checkId": "eve",
+          "personId": "p1",
+          "name": "Ann"
+         }
+        },
+        {
+         "event": "Interest shown",
+         "values": {
+          "checkId": "eve",
+          "personId": "p2"
+         }
+        }
+       ],
+       "when": {
+        "query": "checkId is eve"
+       },
+       "then": {
+        "view": "Who's in",
+        "rows": [
+         {
+          "name": "Ann",
+          "leftEmail": false
+         },
+         {
+          "name": "Someone",
+          "leftEmail": false
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "How it's going",
+   "slices": [
+    {
+     "ref": "S1",
+     "name": "How far we've come together",
+     "kind": "view",
+     "description": "Everyone is in one part only: green completed, purple on track this week, blue the others who committed. Pointing at blue says how many have committed in all, never how many are quiet. With more people than the goal, the bar is as long as the number of people and a small line marks the goal.",
+     "refined": true,
+     "screen": {
+      "name": "Commitment meter",
+      "fields": [
+       "committed",
+       "completed",
+       "goal",
+       "interested",
+       "onTrack"
+      ]
+     },
+     "events": [
+      {
+       "name": "Commitment Started",
+       "fields": [
+        "checkId",
+        "goal",
+        "title"
+       ]
+      },
+      {
+       "name": "Committed",
+       "fields": [
+        "on",
+        "person"
+       ]
+      },
+      {
+       "name": "Commitment Dropped",
+       "fields": [
+        "on",
+        "person"
+       ]
+      },
+      {
+       "name": "Marked On Track",
+       "fields": [
+        "on",
+        "person"
+       ]
+      },
+      {
+       "name": "Marked Completed",
+       "fields": [
+        "on",
+        "person"
+       ]
+      },
+      {
+       "name": "Interest Shown",
+       "fields": [
+        "on",
+        "person"
+       ]
+      },
+      {
+       "name": "Turned Into A Commitment",
+       "fields": [
+        "checkId",
+        "on"
+       ]
+      }
+     ],
+     "view": {
+      "name": "Commitment meter",
+      "fields": [
+       "committed",
+       "completed",
+       "goal",
+       "interested",
+       "onTrack",
+       "?today"
+      ]
+     },
+     "scenarios": [
+      {
+       "name": "One of each",
+       "mustHave": true,
+       "given": [
+        {
+         "event": "Commitment Started",
+         "values": {
+          "title": "Run 5 km before summer",
+          "goal": 10
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "person": "Ann"
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "person": "Bo"
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "person": "Cleo"
+         }
+        },
+        {
+         "event": "Marked On Track",
+         "values": {
+          "person": "Ann",
+          "on": "10 Jan"
+         }
+        },
+        {
+         "event": "Marked Completed",
+         "values": {
+          "person": "Bo",
+          "on": "9 Jan"
+         }
+        }
+       ],
+       "when": {
+        "query": "today is 10 Jan"
+       },
+       "then": {
+        "view": "Commitment meter",
+        "values": {
+         "goal": 10,
+         "committed": 3,
+         "onTrack": 1,
+         "completed": 1,
+         "interested": 0
+        }
+       }
+      },
+      {
+       "name": "On track first, then completed: only green",
+       "given": [
+        {
+         "event": "Commitment Started",
+         "values": {
+          "goal": 10
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "person": "Ann"
+         }
+        },
+        {
+         "event": "Marked On Track",
+         "values": {
+          "person": "Ann",
+          "on": "10 Jan"
+         }
+        },
+        {
+         "event": "Marked Completed",
+         "values": {
+          "person": "Ann",
+          "on": "12 Jan"
+         }
+        }
+       ],
+       "when": {
+        "query": "today is 12 Jan"
+       },
+       "then": {
+        "view": "Commitment meter",
+        "values": {
+         "goal": 10,
+         "committed": 1,
+         "onTrack": 0,
+         "completed": 1,
+         "interested": 0
+        }
+       }
+      },
+      {
+       "name": "A week later: back to blue",
+       "given": [
+        {
+         "event": "Commitment Started",
+         "values": {
+          "goal": 10
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "person": "Ann"
+         }
+        },
+        {
+         "event": "Marked On Track",
+         "values": {
+          "person": "Ann",
+          "on": "10 Jan"
+         }
+        }
+       ],
+       "when": {
+        "query": "today is 17 Jan"
+       },
+       "then": {
+        "view": "Commitment meter",
+        "values": {
+         "goal": 10,
+         "committed": 1,
+         "onTrack": 0,
+         "completed": 0,
+         "interested": 0
+        }
+       }
+      },
+      {
+       "name": "More people than the goal",
+       "given": [
+        {
+         "event": "Commitment Started",
+         "values": {
+          "goal": 2
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "person": "Ann"
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "person": "Bo"
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "person": "Cleo"
+         }
+        }
+       ],
+       "when": {
+        "query": "today is 10 Jan"
+       },
+       "then": {
+        "view": "Commitment meter",
+        "values": {
+         "goal": 2,
+         "committed": 3,
+         "onTrack": 0,
+         "completed": 0,
+         "interested": 0
+        }
+       }
+      },
+      {
+       "name": "Who drops it leaves the bar",
+       "given": [
+        {
+         "event": "Commitment Started",
+         "values": {
+          "goal": 10
+         }
+        },
+        {
+         "event": "Committed",
+         "values": {
+          "person": "Ann"
+         }
+        },
+        {
+         "event": "Marked Completed",
+         "values": {
+          "person": "Ann",
+          "on": "9 Jan"
+         }
+        },
+        {
+         "event": "Commitment Dropped",
+         "values": {
+          "person": "Ann"
+         }
+        }
+       ],
+       "when": {
+        "query": "today is 10 Jan"
+       },
+       "then": {
+        "view": "Commitment meter",
+        "values": {
+         "goal": 10,
+         "committed": 0,
+         "onTrack": 0,
+         "completed": 0,
+         "interested": 0
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
